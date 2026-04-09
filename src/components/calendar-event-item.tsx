@@ -84,11 +84,7 @@ export const eventColorStyles: Record<
  * e.g., "10" for 10:00, "2:45" for 2:45
  */
 function formatTimeShort(date: Date): string {
-  const minutes = date.getMinutes();
-  if (minutes === 0) {
-    return format(date, "h");
-  }
-  return format(date, "h:mm");
+  return format(date, "HH:mm");
 }
 
 /**
@@ -97,16 +93,8 @@ function formatTimeShort(date: Date): string {
 function formatEventTimeRange(event: CalendarEvent): string {
   const startTime = formatTimeShort(event.start);
   const endTime = formatTimeShort(event.end);
-  const endPeriod = format(event.end, "a");
-  const startPeriod = format(event.start, "a");
 
-  // If same period (both AM or both PM), only show period at the end
-  if (startPeriod === endPeriod) {
-    return `${startTime}\u2013${endTime} ${endPeriod}`;
-  }
-
-  // Different periods, show both
-  return `${startTime} ${startPeriod}\u2013${endTime} ${endPeriod}`;
+  return `${startTime}\u2013${endTime}`;
 }
 
 function computeOverrideStyle(
@@ -128,7 +116,7 @@ function computeOverrideStyle(
   return {
     top: `${topPx}px`,
     height: `${heightPx}px`,
-    left: `${positionedEvent.left}%`,
+    insetInlineStart: `${positionedEvent.left}%`,
     width: `${positionedEvent.width}%`,
     minHeight: "20px",
   };
@@ -224,7 +212,7 @@ export function CalendarEventItem({
   const defaultStyle = {
     top: `${positionedEvent.top}%`,
     height: `${positionedEvent.height}%`,
-    left: `${positionedEvent.left}%`,
+    insetInlineStart: `${positionedEvent.left}%`,
     width: `${positionedEvent.width}%`,
     minHeight: "20px",
     zIndex: isSelected ? 20 : positionedEvent.column,
@@ -256,7 +244,7 @@ export function CalendarEventItem({
         style={{
           top: `${positionedEvent.top}%`,
           height: `${positionedEvent.height}%`,
-          left: `${positionedEvent.left}%`,
+          insetInlineStart: `${positionedEvent.left}%`,
           width: `${positionedEvent.width}%`,
           minHeight: "20px",
           zIndex: 15,
@@ -266,13 +254,13 @@ export function CalendarEventItem({
         <div className={cn("absolute inset-0 rounded-sm", styles.bg)} />
         <div
           className={cn(
-            "absolute left-0 top-0 bottom-0 w-[4px] rounded-l-md dark:bg-white dark:mix-blend-overlay",
+            "absolute start-0 top-0 bottom-0 w-[4px] rounded-s-md dark:bg-white dark:mix-blend-overlay",
             styles.border,
           )}
         />
         <div
           className={cn(
-            "relative flex flex-col h-full pl-1 overflow-hidden",
+            "relative flex flex-col h-full ps-1 overflow-hidden",
             isCompact && "flex-row items-center gap-1",
           )}
         >
@@ -311,7 +299,7 @@ export function CalendarEventItem({
         )}
         style={{
           ...posStyle,
-          left: "0%",
+          insetInlineStart: "0%",
           width: "100%",
           zIndex: 25,
         }}
@@ -341,7 +329,7 @@ export function CalendarEventItem({
       : {
           top: posStyle.top,
           height: `${heightPx}px`,
-          left: `${positionedEvent.left}%`,
+          insetInlineStart: `${positionedEvent.left}%`,
           width: `${positionedEvent.width}%`,
           minHeight: "20px",
           zIndex: 30,
@@ -362,13 +350,13 @@ export function CalendarEventItem({
         <div className={cn("absolute inset-0 rounded-sm", styles.bg)} />
         <div
           className={cn(
-            "absolute left-0 top-0 bottom-0 w-[4px] rounded-l-md dark:bg-white dark:mix-blend-overlay",
+            "absolute start-0 top-0 bottom-0 w-[4px] rounded-s-md dark:bg-white dark:mix-blend-overlay",
             styles.border,
           )}
         />
         <div
           className={cn(
-            "relative flex flex-col h-full pl-1 overflow-hidden",
+            "relative flex flex-col h-full ps-1 overflow-hidden",
             heightPx < 40 && "flex-row items-center gap-1",
           )}
         >
@@ -469,8 +457,8 @@ export function CalendarEventItem({
         "absolute px-2 py-1",
         hasTopRounding && "rounded-t-md",
         hasBottomRounding && "rounded-b-md",
-        "cursor-pointer hover:z-10 focus:outline-none focus-visible:outline-none",
-        "overflow-hidden select-none",
+        "cursor-pointer focus:outline-none focus-visible:outline-none",
+        "overflow-hidden select-none event-block",
         isSelected && "z-20",
         className,
       )}
@@ -503,7 +491,7 @@ export function CalendarEventItem({
       {!isSelected && (
         <div
           className={cn(
-            "absolute left-0 top-0 bottom-0 w-[4px] dark:bg-white dark:mix-blend-overlay",
+            "absolute start-0 top-0 bottom-0 w-[4px] dark:bg-white dark:mix-blend-overlay",
             hasTopRounding && "rounded-tl-md",
             hasBottomRounding && "rounded-bl-md",
             styles.border,
@@ -513,7 +501,7 @@ export function CalendarEventItem({
       )}
       <div
         className={cn(
-          "relative flex flex-col h-full pl-1 overflow-hidden",
+          "relative flex flex-col h-full ps-1 overflow-hidden",
           isCompact && "flex-row items-center gap-1",
         )}
       >
@@ -669,11 +657,7 @@ export interface AllDayEventItemProps {
  * Formats start time for all-day events like "8:45 AM" or "4 PM"
  */
 function formatAllDayStartTime(date: Date): string {
-  const minutes = date.getMinutes();
-  if (minutes === 0) {
-    return format(date, "h a");
-  }
-  return format(date, "h:mm a");
+  return format(date, "HH:mm");
 }
 
 const ALL_DAY_RESIZE_HOTZONE_PX = 6;
@@ -720,31 +704,31 @@ export function AllDayEventItem({
         className={cn(
           "relative h-6 px-2 py-0.5 pointer-events-none opacity-30",
           "overflow-hidden select-none flex items-center gap-1",
-          spanStart && "rounded-l-md",
-          spanEnd && "rounded-r-md",
+          spanStart && "rounded-s-md",
+          spanEnd && "rounded-e-md",
           className,
         )}
       >
         <div
           className={cn(
             "absolute inset-0 bg-white dark:bg-[#191919]",
-            spanStart && "rounded-l-md",
-            spanEnd && "rounded-r-md",
+            spanStart && "rounded-s-md",
+            spanEnd && "rounded-e-md",
           )}
         />
         <div
           className={cn(
             "absolute inset-0",
             styles.bg,
-            spanStart && "rounded-l-md",
-            spanEnd && "rounded-r-md",
+            spanStart && "rounded-s-md",
+            spanEnd && "rounded-e-md",
           )}
         />
         {spanStart && (
           <div
             className={cn(
-              "absolute left-0 top-0 bottom-0 w-[4px] dark:bg-white dark:mix-blend-overlay",
-              spanStart && "rounded-l-md",
+              "absolute start-0 top-0 bottom-0 w-[4px] dark:bg-white dark:mix-blend-overlay",
+              spanStart && "rounded-s-md",
               styles.border,
             )}
           />
@@ -752,7 +736,7 @@ export function AllDayEventItem({
         <span
           className={cn(
             "relative font-medium text-[0.625rem] leading-tight whitespace-nowrap",
-            spanStart && "pl-1",
+            spanStart && "ps-1",
             styles.text,
             "dark:text-white/80",
           )}
@@ -793,13 +777,13 @@ export function AllDayEventItem({
         />
         <div
           className={cn(
-            "absolute left-0 top-0 bottom-0 w-[4px] rounded-l-md dark:bg-white dark:mix-blend-overlay",
+            "absolute start-0 top-0 bottom-0 w-[4px] rounded-s-md dark:bg-white dark:mix-blend-overlay",
             styles.border,
           )}
         />
         <span
           className={cn(
-            "relative font-medium text-[0.625rem] leading-tight whitespace-nowrap pl-1",
+            "relative font-medium text-[0.625rem] leading-tight whitespace-nowrap ps-1",
             styles.text,
             "dark:text-white/80",
           )}
@@ -896,14 +880,14 @@ export function AllDayEventItem({
         "relative h-6 px-2 py-0.5 cursor-pointer",
         "hover:z-10 focus:outline-none focus-visible:outline-none",
         "overflow-hidden select-none flex items-center gap-1",
-        spanStart && "rounded-l-md",
-        spanEnd && "rounded-r-md",
+        spanStart && "rounded-s-md",
+        spanEnd && "rounded-e-md",
         isSelected && "z-20",
         className,
       )}
       style={
         titleOffsetPercent > 0
-          ? { paddingLeft: `${titleOffsetPercent}%` }
+          ? { paddingInlineStart: `${titleOffsetPercent}%` }
           : undefined
       }
     >
@@ -911,8 +895,8 @@ export function AllDayEventItem({
       <div
         className={cn(
           "absolute inset-0 bg-white dark:bg-[#191919]",
-          spanStart && "rounded-l-md",
-          spanEnd && "rounded-r-md",
+          spanStart && "rounded-s-md",
+          spanEnd && "rounded-e-md",
         )}
       />
 
@@ -921,8 +905,8 @@ export function AllDayEventItem({
         className={cn(
           "absolute inset-0",
           isSelected ? styles.border : styles.bg,
-          spanStart && "rounded-l-md",
-          spanEnd && "rounded-r-md",
+          spanStart && "rounded-s-md",
+          spanEnd && "rounded-e-md",
           eventIsPast && !isSelected && "opacity-60",
         )}
       />
@@ -931,8 +915,8 @@ export function AllDayEventItem({
       {spanStart && !isSelected && (
         <div
           className={cn(
-            "absolute left-0 top-0 bottom-0 w-[4px] dark:bg-white dark:mix-blend-overlay",
-            spanStart && "rounded-l-md",
+            "absolute start-0 top-0 bottom-0 w-[4px] dark:bg-white dark:mix-blend-overlay",
+            spanStart && "rounded-s-md",
             styles.border,
             eventIsPast && "opacity-60",
           )}
@@ -941,7 +925,7 @@ export function AllDayEventItem({
       <span
         className={cn(
           "relative font-medium text-[0.625rem] leading-tight whitespace-nowrap",
-          spanStart && "pl-1",
+          spanStart && "ps-1",
           isSelected
             ? "text-white dark:text-white"
             : cn(

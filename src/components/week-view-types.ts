@@ -1,5 +1,14 @@
 import type React from "react";
 
+export type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export type Hour =
+  | "00" | "01" | "02" | "03" | "04" | "05" | "06" | "07" | "08" | "09"
+  | "10" | "11" | "12" | "13" | "14" | "15" | "16" | "17" | "18" | "19"
+  | "20" | "21" | "22" | "23";
+
+export type TimeString = `${Hour}:${string}`;
+
 /**
  * Calendar view mode \u2014 \u201cday\u201d shows a single column, \u201cweek\u201d shows 7 columns
  */
@@ -22,6 +31,8 @@ export interface WeekDay {
   date: Date;
   /** Short day name (e.g., "Sun", "Mon") */
   dayName: string;
+  /** Day of week (0-6) */
+  dayOfWeek?: DayOfWeek;
   /** Day of month (1-31) */
   dayNumber: number;
   /** Whether this day is today */
@@ -32,10 +43,10 @@ export interface WeekDay {
  * Represents a single hour slot in the time axis
  */
 export interface HourSlot {
-  /** Hour in 24-hour format (0-23) */
-  hour: number;
-  /** Formatted label (e.g., "12 AM", "1 PM") */
-  label: string;
+  /** Hour in 24-hour format ('00'-'23') */
+  hour: Hour;
+  /** Formatted label (e.g., "09:00") */
+  label: TimeString;
 }
 
 /**
@@ -47,7 +58,7 @@ export interface WeekViewProps {
   /** Reference date to show the week for. Defaults to today */
   currentDate?: Date;
   /** Day the week starts on. Defaults to 0 (Sunday) */
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  weekStartsOn?: DayOfWeek;
   /** Events to display on the calendar */
   events?: CalendarEvent[];
   /** Optional click handler for events */
@@ -234,6 +245,10 @@ export interface CalendarEvent {
   start: Date;
   /** End date and time */
   end: Date;
+  /** Start time in explicit TimeString format (e.g., "09:00") */
+  startTime: TimeString;
+  /** End time in explicit TimeString format */
+  endTime: TimeString;
   /** Whether this is an all-day event */
   isAllDay?: boolean;
   /** Event color (for styling) */

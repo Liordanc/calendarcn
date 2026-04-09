@@ -69,7 +69,7 @@ export function WeekViewAllDayRow({
       )}
     >
       {/* All-day label */}
-      <div className="border-border text-muted-foreground flex w-16 flex-shrink-0 items-start justify-end border-r px-2 py-2 text-xxs">
+      <div className="border-border text-muted-foreground flex w-16 flex-shrink-0 items-start justify-end border-e px-2 py-2 text-xxs">
         All-day
       </div>
 
@@ -84,12 +84,12 @@ export function WeekViewAllDayRow({
             >
               {days.map((day) => {
                 const isWeekend =
-                  day.date.getDay() === 0 || day.date.getDay() === 6;
+                  day.date.getDay() === 5 || day.date.getDay() === 6;
                 return (
                   <div
                     key={day.date.toISOString()}
                     className={cn(
-                      "border-border border-l first:border-l-0 h-full",
+                      "border-border border-s first:border-s-0 h-full",
                       isWeekend && "bg-calendar-weekend",
                     )}
                   />
@@ -330,11 +330,11 @@ function AllDayEventRow({
     <div
       className="absolute"
       style={{
-        left: `${left}%`,
+        insetInlineStart: `${left}%`,
         width: `${width}%`,
         top: `${top}px`,
-        paddingLeft: "2px",
-        paddingRight: "2px",
+        paddingInlineStart: "2px",
+        paddingInlineEnd: "2px",
       }}
     >
       <AllDayEventItem
@@ -384,11 +384,11 @@ function AllDayPlaceholderRow({
     <div
       className="absolute pointer-events-none"
       style={{
-        left: `${left}%`,
+        insetInlineStart: `${left}%`,
         width: `${width}%`,
         top: `${top}px`,
-        paddingLeft: "2px",
-        paddingRight: "2px",
+        paddingInlineStart: "2px",
+        paddingInlineEnd: "2px",
         zIndex: 25,
       }}
     >

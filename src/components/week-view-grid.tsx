@@ -22,7 +22,6 @@ import type {
  */
 export function WeekViewGrid({
   days,
-  hours,
   hourHeight,
   events = [],
   onEventClick,
@@ -59,30 +58,41 @@ export function WeekViewGrid({
   }, []);
 
   return (
-    <div ref={gridRef} className={cn("relative", className)}>
+    <div ref={gridRef} className={cn("relative h-full", className)}>
       {/* Background grid */}
       <div
-        className="grid"
-        style={{
-          gridTemplateColumns: `repeat(${days.length}, 1fr)`,
-          gridTemplateRows: `repeat(${hours.length}, ${hourHeight}px)`,
-        }}
+        className="absolute inset-0 grid pointer-events-none z-0"
+        style={{ gridTemplateColumns: `repeat(${days.length}, 1fr)` }}
       >
-        {hours.map((hourSlot) =>
-          days.map((day) => {
-            const isWeekend =
-              day.date.getDay() === 0 || day.date.getDay() === 6;
-            return (
-              <div
-                key={`${day.date.toISOString()}-${hourSlot.hour}`}
-                className={cn(
-                  "border-border border-b border-l",
-                  isWeekend && "bg-calendar-weekend",
-                )}
-              />
-            );
-          }),
-        )}
+        {/* Horizontal Grid Lines (Minor and Major) */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `linear-gradient(color-mix(in srgb, var(--color-border) 40%, transparent) 1px, transparent 1px)`,
+            backgroundSize: `100% ${hourHeight / 3}px`,
+          }}
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `linear-gradient(color-mix(in srgb, var(--color-border) 80%, transparent) 1px, transparent 1px)`,
+            backgroundSize: `100% ${hourHeight}px`,
+          }}
+        />
+
+        {/* Vertical Column Borders & Weekend Backgrounds */}
+        {days.map((day) => {
+          const isWeekend = day.date.getDay() === 5 || day.date.getDay() === 6;
+          return (
+            <div
+              key={`bg-${day.date.toISOString()}`}
+              className={cn(
+                "border-border border-s relative h-full",
+                isWeekend && "bg-calendar-weekend",
+              )}
+            />
+          );
+        })}
       </div>
 
       {/* Events layer */}

@@ -1,6 +1,5 @@
 "use client";
 
-import { format } from "date-fns";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -48,51 +47,39 @@ export function WeekViewTimeIndicator({
   const topPosition =
     (minutesSinceMidnight / totalMinutesInDay) * totalGridHeight;
 
-  // Format time as "H:MMAM/PM" (e.g., "5:48PM")
-  const formattedTime = format(currentTime, "h:mma").toUpperCase();
-
   const lineDays = scrollDays ?? days;
   const lineTodayIndex = lineDays.findIndex((d) => d.isToday);
 
   const linesContent = (
-    <div className="flex items-center">
+    <div className="flex items-center h-4">
       {lineDays.map((day, index) => (
-        <React.Fragment key={day.date.toISOString()}>
+        <div key={day.date.toISOString()} className="relative flex-1 flex items-center h-px">
           {index === lineTodayIndex && (
-            <div className="relative flex-shrink-0">
-              <div className="bg-primary h-3 w-[3px] translate-y-[0.5px] rounded-full shadow-[0_0_0_1px_white] dark:shadow-[0_0_0_1px_black]" />
-              <div className="absolute top-[6.5px] left-[2px] bg-primary h-[1px] w-[2px] z-10" />
-              <div className="absolute top-[5.5px] left-[2px] bg-primary h-[1px] w-[2px] z-10" />
-              <div className="absolute top-[4.5px] left-[2px] bg-primary h-[1px] w-[2px] z-10" />
-            </div>
+            <div className="absolute -start-[5px] -top-[4px] z-10 size-2.5 rounded-full bg-primary pulse-dot" />
           )}
           <div
             className={cn(
-              "flex-1 bg-primary",
-              day.isToday ? "h-[3px] rounded-r-full shadow-[0_0_0_1px_white] dark:shadow-[0_0_0_1px_black]" : "h-[0.5px]"
+              "w-full bg-primary",
+              day.isToday ? "h-[2px]" : "h-[0.5px] opacity-40"
             )}
           />
-        </React.Fragment>
+        </div>
       ))}
     </div>
   );
 
   return (
     <div
-      className={cn("pointer-events-none absolute left-0 right-0", behindSelection ? "z-10" : "z-20", className)}
+      className={cn("pointer-events-none absolute start-0 end-0", behindSelection ? "z-10" : "z-20", className)}
       style={{ top: topPosition }}
     >
       <div className="flex -translate-y-1/2 items-center">
-        {/* Time badge - positioned in the time axis area */}
-        <div className="flex w-16 flex-shrink-0 items-center justify-end pr-1">
-          <span className="bg-primary text-primary-foreground rounded-xs px-1 py-0.5 text-xxs font-medium">
-            {formattedTime}
-          </span>
-        </div>
+        {/* Placeholder for the time axis column so the grid aligns correctly */}
+        <div className="flex w-16 flex-shrink-0" />
 
-        {/* Horizontal lines across day columns */}
+        {/* Horizontal lines across day columns -- avoid vertical clipping! */}
         {scrollStyle ? (
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 overflow-x-hidden overflow-y-visible">
             <div style={scrollStyle}>{linesContent}</div>
           </div>
         ) : (

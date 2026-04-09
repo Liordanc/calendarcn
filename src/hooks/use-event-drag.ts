@@ -182,7 +182,10 @@ export function useEventDrag({
       const containerRect = container.getBoundingClientRect();
       const scrollTop = container.scrollTop;
       const absoluteY = e.clientY - containerRect.top + scrollTop - drag.offsetWithinEvent;
-      const absoluteX = e.clientX - containerRect.left - drag.offsetWithinEventX;
+      const isRtl = document.dir === "rtl";
+      const absoluteX = isRtl
+        ? containerRect.right - e.clientX - drag.offsetWithinEventX
+        : e.clientX - containerRect.left - drag.offsetWithinEventX;
       const rawMinutes = (absoluteY / hourHeightRef.current) * 60;
       const snappedStartMinutes = snapToGrid(rawMinutes);
       const clampedStart = Math.max(0, Math.min(snappedStartMinutes, 1440 - drag.durationMinutes));
@@ -190,8 +193,15 @@ export function useEventDrag({
       // Column detection — based on raw cursor position over the grid
       const colWidth = dayColumnWidthRef.current;
       const visibleDays = daysRef.current;
-      const gridLeftEdge = containerRect.left + timeAxisWidthRef.current;
-      const cursorInGrid = e.clientX - gridLeftEdge;
+      let cursorInGrid = 0;
+      if (isRtl) {
+        const gridRightEdge = containerRect.right - timeAxisWidthRef.current;
+        cursorInGrid = gridRightEdge - e.clientX;
+      } else {
+        const gridLeftEdge = containerRect.left + timeAxisWidthRef.current;
+        cursorInGrid = e.clientX - gridLeftEdge;
+      }
+
       const columnIndex = clamp(Math.floor(cursorInGrid / colWidth), 0, visibleDays.length - 1);
       const targetDay = visibleDays[columnIndex];
 
@@ -215,12 +225,11 @@ export function useEventDrag({
 
       // Edge-of-view week navigation
       // Trigger when cursor is within EDGE_ZONE_PX of the grid boundary OR past it
-      const cursorXInGrid = e.clientX - gridLeftEdge;
       const gridWidth = colWidth * visibleDays.length;
 
-      if (cursorXInGrid < EDGE_ZONE_PX) {
+      if (cursorInGrid < EDGE_ZONE_PX) {
         scheduleEdgeNav(-7);
-      } else if (cursorXInGrid > gridWidth - EDGE_ZONE_PX) {
+      } else if (cursorInGrid > gridWidth - EDGE_ZONE_PX) {
         scheduleEdgeNav(7);
       } else {
         cancelEdgeNav();
@@ -286,7 +295,10 @@ export function useEventDrag({
       const target = e.currentTarget as HTMLElement;
       const targetRect = target.getBoundingClientRect();
       const offsetWithinEvent = e.clientY - targetRect.top;
-      const offsetWithinEventX = e.clientX - targetRect.left;
+      const isRtl = document.dir === "rtl";
+      const offsetWithinEventX = isRtl
+        ? targetRect.right - e.clientX
+        : e.clientX - targetRect.left;
 
       const startMinutes = event.start.getHours() * 60 + event.start.getMinutes();
       const endMinutes = event.end.getHours() * 60 + event.end.getMinutes();

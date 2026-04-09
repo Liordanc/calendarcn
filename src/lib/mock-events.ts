@@ -1,4 +1,4 @@
-import type { CalendarEvent, EventColor, EventReminder } from "@/components/week-view-types";
+import type { CalendarEvent, EventColor, EventReminder, Hour, TimeString } from "@/components/week-view-types";
 
 function d(month: number, day: number, hour: number, minute = 0): Date {
   return new Date(2026, month - 1, day, hour, minute);
@@ -29,7 +29,15 @@ function ev(
   calendarId: string,
   opts?: EventOpts
 ): CalendarEvent {
-  return { id, title, start, end, color, calendarId, ...opts };
+  const startHour = start.getHours().toString().padStart(2, "0") as Hour;
+  const startMinute = start.getMinutes().toString().padStart(2, "0");
+  const startTime = `${startHour}:${startMinute}` as TimeString;
+
+  const endHour = end.getHours().toString().padStart(2, "0") as Hour;
+  const endMinute = end.getMinutes().toString().padStart(2, "0");
+  const endTime = `${endHour}:${endMinute}` as TimeString;
+
+  return { id, title, start, end, startTime, endTime, color, calendarId, ...opts };
 }
 
 /**

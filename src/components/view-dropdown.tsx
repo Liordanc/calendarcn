@@ -18,24 +18,7 @@ import {
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 
 import type { ViewSettings, ViewType } from "@/components/week-view-types";
-
-/** Display labels for each view type */
-const VIEW_LABELS: Record<ViewType, string> = {
-  day: "Day",
-  week: "Week",
-  month: "Month",
-};
-
-/** View mode options with their shortcut labels */
-const VIEW_OPTIONS: Array<{
-  value: ViewType;
-  label: string;
-  shortcuts: Array<string>;
-}> = [
-  { value: "day", label: "Day", shortcuts: ["1", "or", "D"] },
-  { value: "week", label: "Week", shortcuts: ["0", "or", "W"] },
-  { value: "month", label: "Month", shortcuts: ["M"] },
-];
+import { useTranslation } from "@/hooks/use-translation";
 
 /** Number-of-days options for the submenu */
 const DAYS_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 9] as const;
@@ -61,6 +44,24 @@ export function ViewDropdown({
   onToggleDeclinedEvents,
   onToggleWeekNumbers,
 }: ViewDropdownProps) {
+  const { t } = useTranslation();
+
+  const VIEW_LABELS: Record<ViewType, string> = {
+    day: t.views.day,
+    week: t.views.week,
+    month: t.views.month,
+  };
+
+  const VIEW_OPTIONS: Array<{
+    value: ViewType;
+    label: string;
+    shortcuts: Array<string>;
+  }> = [
+    { value: "day", label: t.views.day, shortcuts: ["1", "or", "D"] },
+    { value: "week", label: t.views.week, shortcuts: ["0", "or", "W"] },
+    { value: "month", label: t.views.month, shortcuts: ["M"] },
+  ];
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -69,11 +70,11 @@ export function ViewDropdown({
           <ChevronDownIcon className="size-4 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" sideOffset={8} className="w-56">
+      <DropdownMenuContent align="end" sideOffset={8} className="w-56">
         {VIEW_OPTIONS.map((option) => (
           <DropdownMenuItem
             key={option.value}
-            onClick={() => onSwitchView(option.value)}
+            onSelect={() => onSwitchView(option.value)}
           >
             <CheckIcon
               className={cn(
@@ -82,11 +83,11 @@ export function ViewDropdown({
               )}
             />
             {option.label}
-            <KbdGroup className="ml-auto">
+            <KbdGroup className="ms-auto flex-row-reverse" dir="ltr">
               {option.shortcuts.map((s) =>
                 s === "or" ? (
-                  <span key={s} className="text-muted-foreground text-xs">
-                    or
+                  <span key={s} className="text-muted-foreground text-xs px-1">
+                    או
                   </span>
                 ) : (
                   <Kbd key={s} variant="ghost">
@@ -102,24 +103,24 @@ export function ViewDropdown({
 
         {/* Number of days submenu */}
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="pl-8">Number of days</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger className="ps-8">{t.common.numberOfDays}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             {DAYS_OPTIONS.map((n) => (
-              <DropdownMenuItem key={n} onClick={() => onSetNumberOfDays(n)}>
+              <DropdownMenuItem key={n} onSelect={() => onSetNumberOfDays(n)}>
                 <CheckIcon
                   className={cn(
                     "size-4 shrink-0",
                     numberOfDays !== n && "invisible",
                   )}
                 />
-                {n} days
-                <Kbd variant="ghost" className="ml-auto">
+                {n} {t.common.days}
+                <Kbd variant="ghost" className="ms-auto" dir="ltr">
                   {n}
                 </Kbd>
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled>Other...</DropdownMenuItem>
+            <DropdownMenuItem disabled>{t.common.other}</DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
 
@@ -127,17 +128,17 @@ export function ViewDropdown({
 
         {/* View settings submenu */}
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="pl-8">View settings</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger className="ps-8">{t.common.viewSettings}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-56">
             <DropdownMenuCheckboxItem
               checked={viewSettings.showWeekends}
               onCheckedChange={() => onToggleWeekends()}
             >
-              Weekends
-              <KbdGroup className="ml-auto">
-                <Kbd variant="ghost">shift</Kbd>
-                <Kbd variant="ghost">&#8984;</Kbd>
+              {t.common.weekends}
+              <KbdGroup className="ms-auto flex-row-reverse" dir="ltr">
                 <Kbd variant="ghost">E</Kbd>
+                <Kbd variant="ghost">&#8984;</Kbd>
+                <Kbd variant="ghost">shift</Kbd>
               </KbdGroup>
             </DropdownMenuCheckboxItem>
 
@@ -145,11 +146,11 @@ export function ViewDropdown({
               checked={viewSettings.showDeclinedEvents}
               onCheckedChange={() => onToggleDeclinedEvents()}
             >
-              Declined eve...
-              <KbdGroup className="ml-auto">
-                <Kbd variant="ghost">shift</Kbd>
-                <Kbd variant="ghost">&#8984;</Kbd>
+              {t.common.declinedEvents}
+              <KbdGroup className="ms-auto flex-row-reverse" dir="ltr">
                 <Kbd variant="ghost">D</Kbd>
+                <Kbd variant="ghost">&#8984;</Kbd>
+                <Kbd variant="ghost">shift</Kbd>
               </KbdGroup>
             </DropdownMenuCheckboxItem>
 
@@ -157,16 +158,16 @@ export function ViewDropdown({
               checked={viewSettings.showWeekNumbers}
               onCheckedChange={() => onToggleWeekNumbers()}
             >
-              Week numbers
+              {t.common.weekNumbers}
             </DropdownMenuCheckboxItem>
 
             <DropdownMenuSeparator />
 
             <DropdownMenuItem disabled>
-              General settings
-              <KbdGroup className="ml-auto">
-                <Kbd variant="ghost">&#8984;</Kbd>
+              {t.common.generalSettings}
+              <KbdGroup className="ms-auto flex-row-reverse" dir="ltr">
                 <Kbd variant="ghost">,</Kbd>
+                <Kbd variant="ghost">&#8984;</Kbd>
               </KbdGroup>
             </DropdownMenuItem>
           </DropdownMenuSubContent>

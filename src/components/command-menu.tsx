@@ -16,7 +16,7 @@ import type { ViewType } from "@/components/week-view-types";
 
 /** Reusable "Soon" badge for unimplemented command items */
 const SOON_BADGE = (
-  <span className="bg-muted text-muted-foreground ml-auto rounded px-1.5 py-0.5 text-[10px] leading-none font-medium">
+  <span className="bg-muted text-muted-foreground ms-auto rounded px-1.5 py-0.5 text-[10px] leading-none font-medium">
     Soon
   </span>
 );
@@ -98,15 +98,15 @@ export function CommandMenu({
           </CommandItem>
           <CommandItem onSelect={() => runCommand(onGoToToday)}>
             Go to today
-            <Kbd className="ml-auto">T</Kbd>
+            <Kbd className="ms-auto">T</Kbd>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(onGoToNext)}>
             Go to next week
-            <Kbd className="ml-auto">J</Kbd>
+            <Kbd className="ms-auto">J</Kbd>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(onGoToPrev)}>
             Go to previous week
-            <Kbd className="ml-auto">K</Kbd>
+            <Kbd className="ms-auto">K</Kbd>
           </CommandItem>
           <CommandItem disabled>
             Search events
@@ -130,14 +130,14 @@ export function CommandMenu({
         <CommandGroup heading="App">
           <CommandItem onSelect={() => runCommand(onToggleLeftSidebar)}>
             Toggle sidebar
-            <KbdGroup className="ml-auto">
+            <KbdGroup className="ms-auto">
               <Kbd>⌘</Kbd>
               <Kbd>/</Kbd>
             </KbdGroup>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(onCycleTheme)}>
             Set theme...
-            <KbdGroup className="ml-auto">
+            <KbdGroup className="ms-auto">
               <Kbd>shift</Kbd>
               <Kbd>M</Kbd>
             </KbdGroup>
@@ -152,19 +152,19 @@ export function CommandMenu({
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => onSwitchView("day"))}>
             Display day view
-            <KbdGroup className="ml-auto">
+            <KbdGroup className="ms-auto">
               <Kbd>D</Kbd>
             </KbdGroup>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => onSwitchView("week"))}>
             Display week view
-            <KbdGroup className="ml-auto">
+            <KbdGroup className="ms-auto">
               <Kbd>W</Kbd>
             </KbdGroup>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => onSwitchView("month"))}>
             Display month view
-            <KbdGroup className="ml-auto">
+            <KbdGroup className="ms-auto">
               <Kbd>M</Kbd>
             </KbdGroup>
           </CommandItem>
@@ -254,7 +254,7 @@ export function CommandMenu({
         <CommandGroup heading="Panels">
           <CommandItem onSelect={() => runCommand(onToggleRightSidebar)}>
             Toggle context panel
-            <Kbd className="ml-auto">/</Kbd>
+            <Kbd className="ms-auto">/</Kbd>
           </CommandItem>
         </CommandGroup>
       </CommandList>

@@ -117,8 +117,10 @@ export function useAllDayResize({
       const rect = container.getBoundingClientRect();
       const colWidth = dayColumnWidthRef.current;
       const currentDays = daysRef.current;
+      const isRtl = document.dir === "rtl";
+      const cursorInGrid = isRtl ? rect.right - e.clientX : e.clientX - rect.left;
       const columnIndex = clamp(
-        Math.floor((e.clientX - rect.left) / colWidth),
+        Math.floor(cursorInGrid / colWidth),
         0,
         currentDays.length - 1,
       );
@@ -244,14 +246,18 @@ export function useAllDayResize({
       if (container) {
         const rect = container.getBoundingClientRect();
         const colWidth = dayColumnWidthRef.current;
+        const isRtl = document.dir === "rtl";
+        const cursorInGrid = isRtl ? rect.right - e.clientX : e.clientX - rect.left;
         startColumnIndex = clamp(
-          Math.floor((e.clientX - rect.left) / colWidth),
+          Math.floor(cursorInGrid / colWidth),
           0,
           daysRef.current.length - 1,
         );
-        // Compute offset from cursor to the event element's top-left
-        const eventLeft = rect.left + startColumn * colWidth;
-        cursorOffsetX = e.clientX - eventLeft;
+        // Compute offset from cursor to the event element's logical start edge
+        const eventEdge = isRtl 
+          ? rect.right - startColumn * colWidth 
+          : rect.left + startColumn * colWidth;
+        cursorOffsetX = isRtl ? eventEdge - e.clientX : e.clientX - eventEdge;
       }
 
       resizeRef.current = {

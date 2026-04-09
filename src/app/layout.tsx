@@ -4,7 +4,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Agentation } from "agentation";
+import { RTLProvider } from "@/components/rtl-provider";
 
+import "@/lib/date-config"; // Import global date configuration
 import "./globals.css";
 
 const geistSans = Geist({
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
   creator: "Victor Nogueira",
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "he_IL",
     url: "https://calendarcn.vercel.app",
     title: "CalendarCN - Beautiful Open Source Calendar for React",
     description:
@@ -68,20 +70,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="h-full">
+    <html lang="he" dir="rtl" suppressHydrationWarning className="h-full">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}
+        suppressHydrationWarning
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-          <Analytics />
-          {process.env.NODE_ENV === "development" && <Agentation />}
-        </ThemeProvider>
+        <RTLProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            {children}
+            <Analytics />
+            {process.env.NODE_ENV === "development" && <Agentation />}
+          </ThemeProvider>
+        </RTLProvider>
       </body>
     </html>
   );

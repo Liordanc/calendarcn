@@ -210,10 +210,17 @@ export function useEventResize({
       let endDate = resize.originalEndDate;
 
       // Column detection (shared for both edges)
+      const isRtl = document.dir === "rtl";
       const colWidth = dayColumnWidthRef.current;
       const visibleDays = daysRef.current;
-      const gridLeftEdge = containerRect.left + timeAxisWidthRef.current;
-      const cursorInGrid = e.clientX - gridLeftEdge;
+      let cursorInGrid = 0;
+      if (isRtl) {
+        const gridRightEdge = containerRect.right - timeAxisWidthRef.current;
+        cursorInGrid = gridRightEdge - e.clientX;
+      } else {
+        const gridLeftEdge = containerRect.left + timeAxisWidthRef.current;
+        cursorInGrid = e.clientX - gridLeftEdge;
+      }
       const columnIndex = clamp(Math.floor(cursorInGrid / colWidth), 0, visibleDays.length - 1);
       const targetDay = visibleDays[columnIndex];
 
@@ -330,12 +337,11 @@ export function useEventResize({
       }
 
       // Edge-of-view week navigation
-      const cursorXInGrid = e.clientX - gridLeftEdge;
       const gridWidth = colWidth * visibleDays.length;
 
-      if (cursorXInGrid < EDGE_ZONE_PX) {
+      if (cursorInGrid < EDGE_ZONE_PX) {
         scheduleEdgeNav(-7);
-      } else if (cursorXInGrid > gridWidth - EDGE_ZONE_PX) {
+      } else if (cursorInGrid > gridWidth - EDGE_ZONE_PX) {
         scheduleEdgeNav(7);
       } else {
         cancelEdgeNav();

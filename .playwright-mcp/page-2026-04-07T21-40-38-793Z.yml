@@ -1,0 +1,355 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - heading "Command Menu" [level=2] [ref=e4]
+      - paragraph [ref=e5]: Search for a command to run...
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - generic [ref=e635]:
+          - navigation "Navigation bar" [ref=e636]:
+            - button "Go to previous month" [ref=e638]:
+              - img
+            - button "Go to next month" [ref=e640]:
+              - img
+          - grid "April 2026" [ref=e642]:
+            - rowgroup [ref=e643]:
+              - row [ref=e644]:
+                - columnheader [ref=e645]
+                - columnheader [ref=e646]: Su
+                - columnheader [ref=e647]: Mo
+                - columnheader [ref=e648]: Tu
+                - columnheader [ref=e649]: We
+                - columnheader [ref=e650]: Th
+                - columnheader [ref=e651]: Fr
+                - columnheader [ref=e652]: Sa
+            - rowgroup [ref=e653]:
+              - row "Week 14 Sunday, March 29th, 2026 Monday, March 30th, 2026 Tuesday, March 31st, 2026 Wednesday, April 1st, 2026 Thursday, April 2nd, 2026 Friday, April 3rd, 2026 Saturday, April 4th, 2026" [ref=e654]:
+                - rowheader "Week 14" [ref=e655]:
+                  - generic [ref=e656]: "14"
+                - gridcell "Sunday, March 29th, 2026" [ref=e657]:
+                  - button "Sunday, March 29th, 2026" [ref=e658]: "29"
+                - gridcell "Monday, March 30th, 2026" [ref=e659]:
+                  - button "Monday, March 30th, 2026" [ref=e660]: "30"
+                - gridcell "Tuesday, March 31st, 2026" [ref=e661]:
+                  - button "Tuesday, March 31st, 2026" [ref=e662]: "31"
+                - gridcell "Wednesday, April 1st, 2026" [ref=e663]:
+                  - button "Wednesday, April 1st, 2026" [ref=e664]: "1"
+                - gridcell "Thursday, April 2nd, 2026" [ref=e665]:
+                  - button "Thursday, April 2nd, 2026" [ref=e666]: "2"
+                - gridcell "Friday, April 3rd, 2026" [ref=e667]:
+                  - button "Friday, April 3rd, 2026" [ref=e668]: "3"
+                - gridcell "Saturday, April 4th, 2026" [ref=e669]:
+                  - button "Saturday, April 4th, 2026" [ref=e670]: "4"
+              - row "Week 15 Sunday, April 5th, 2026 Monday, April 6th, 2026 Tuesday, April 7th, 2026 Today, Wednesday, April 8th, 2026, selected Thursday, April 9th, 2026 Friday, April 10th, 2026 Saturday, April 11th, 2026" [ref=e671]:
+                - rowheader "Week 15" [ref=e672]:
+                  - generic [ref=e673]: "15"
+                - gridcell "Sunday, April 5th, 2026" [ref=e674]:
+                  - button "Sunday, April 5th, 2026" [ref=e675]: "5"
+                - gridcell "Monday, April 6th, 2026" [ref=e676]:
+                  - button "Monday, April 6th, 2026" [ref=e677]: "6"
+                - gridcell "Tuesday, April 7th, 2026" [ref=e678]:
+                  - button "Tuesday, April 7th, 2026" [ref=e679]: "7"
+                - gridcell "Today, Wednesday, April 8th, 2026, selected" [selected] [ref=e680]:
+                  - button "Today, Wednesday, April 8th, 2026, selected" [ref=e681]: "8"
+                - gridcell "Thursday, April 9th, 2026" [ref=e682]:
+                  - button "Thursday, April 9th, 2026" [ref=e683]: "9"
+                - gridcell "Friday, April 10th, 2026" [ref=e684]:
+                  - button "Friday, April 10th, 2026" [ref=e685]: "10"
+                - gridcell "Saturday, April 11th, 2026" [ref=e686]:
+                  - button "Saturday, April 11th, 2026" [ref=e687]: "11"
+              - row "Week 16 Sunday, April 12th, 2026 Monday, April 13th, 2026 Tuesday, April 14th, 2026 Wednesday, April 15th, 2026 Thursday, April 16th, 2026 Friday, April 17th, 2026 Saturday, April 18th, 2026" [ref=e688]:
+                - rowheader "Week 16" [ref=e689]:
+                  - generic [ref=e690]: "16"
+                - gridcell "Sunday, April 12th, 2026" [ref=e691]:
+                  - button "Sunday, April 12th, 2026" [ref=e692]: "12"
+                - gridcell "Monday, April 13th, 2026" [ref=e693]:
+                  - button "Monday, April 13th, 2026" [ref=e694]: "13"
+                - gridcell "Tuesday, April 14th, 2026" [ref=e695]:
+                  - button "Tuesday, April 14th, 2026" [ref=e696]: "14"
+                - gridcell "Wednesday, April 15th, 2026" [ref=e697]:
+                  - button "Wednesday, April 15th, 2026" [ref=e698]: "15"
+                - gridcell "Thursday, April 16th, 2026" [ref=e699]:
+                  - button "Thursday, April 16th, 2026" [ref=e700]: "16"
+                - gridcell "Friday, April 17th, 2026" [ref=e701]:
+                  - button "Friday, April 17th, 2026" [ref=e702]: "17"
+                - gridcell "Saturday, April 18th, 2026" [ref=e703]:
+                  - button "Saturday, April 18th, 2026" [ref=e704]: "18"
+              - row "Week 17 Sunday, April 19th, 2026 Monday, April 20th, 2026 Tuesday, April 21st, 2026 Wednesday, April 22nd, 2026 Thursday, April 23rd, 2026 Friday, April 24th, 2026 Saturday, April 25th, 2026" [ref=e705]:
+                - rowheader "Week 17" [ref=e706]:
+                  - generic [ref=e707]: "17"
+                - gridcell "Sunday, April 19th, 2026" [ref=e708]:
+                  - button "Sunday, April 19th, 2026" [ref=e709]: "19"
+                - gridcell "Monday, April 20th, 2026" [ref=e710]:
+                  - button "Monday, April 20th, 2026" [ref=e711]: "20"
+                - gridcell "Tuesday, April 21st, 2026" [ref=e712]:
+                  - button "Tuesday, April 21st, 2026" [ref=e713]: "21"
+                - gridcell "Wednesday, April 22nd, 2026" [ref=e714]:
+                  - button "Wednesday, April 22nd, 2026" [ref=e715]: "22"
+                - gridcell "Thursday, April 23rd, 2026" [ref=e716]:
+                  - button "Thursday, April 23rd, 2026" [ref=e717]: "23"
+                - gridcell "Friday, April 24th, 2026" [ref=e718]:
+                  - button "Friday, April 24th, 2026" [ref=e719]: "24"
+                - gridcell "Saturday, April 25th, 2026" [ref=e720]:
+                  - button "Saturday, April 25th, 2026" [ref=e721]: "25"
+              - row "Week 18 Sunday, April 26th, 2026 Monday, April 27th, 2026 Tuesday, April 28th, 2026 Wednesday, April 29th, 2026 Thursday, April 30th, 2026 Friday, May 1st, 2026 Saturday, May 2nd, 2026" [ref=e722]:
+                - rowheader "Week 18" [ref=e723]:
+                  - generic [ref=e724]: "18"
+                - gridcell "Sunday, April 26th, 2026" [ref=e725]:
+                  - button "Sunday, April 26th, 2026" [ref=e726]: "26"
+                - gridcell "Monday, April 27th, 2026" [ref=e727]:
+                  - button "Monday, April 27th, 2026" [ref=e728]: "27"
+                - gridcell "Tuesday, April 28th, 2026" [ref=e729]:
+                  - button "Tuesday, April 28th, 2026" [ref=e730]: "28"
+                - gridcell "Wednesday, April 29th, 2026" [ref=e731]:
+                  - button "Wednesday, April 29th, 2026" [ref=e732]: "29"
+                - gridcell "Thursday, April 30th, 2026" [ref=e733]:
+                  - button "Thursday, April 30th, 2026" [ref=e734]: "30"
+                - gridcell "Friday, May 1st, 2026" [ref=e735]:
+                  - button "Friday, May 1st, 2026" [ref=e736]: "1"
+                - gridcell "Saturday, May 2nd, 2026" [ref=e737]:
+                  - button "Saturday, May 2nd, 2026" [ref=e738]: "2"
+              - row "Week 19 Sunday, May 3rd, 2026 Monday, May 4th, 2026 Tuesday, May 5th, 2026 Wednesday, May 6th, 2026 Thursday, May 7th, 2026 Friday, May 8th, 2026 Saturday, May 9th, 2026" [ref=e739]:
+                - rowheader "Week 19" [ref=e740]:
+                  - generic [ref=e741]: "19"
+                - gridcell "Sunday, May 3rd, 2026" [ref=e742]:
+                  - button "Sunday, May 3rd, 2026" [ref=e743]: "3"
+                - gridcell "Monday, May 4th, 2026" [ref=e744]:
+                  - button "Monday, May 4th, 2026" [ref=e745]: "4"
+                - gridcell "Tuesday, May 5th, 2026" [ref=e746]:
+                  - button "Tuesday, May 5th, 2026" [ref=e747]: "5"
+                - gridcell "Wednesday, May 6th, 2026" [ref=e748]:
+                  - button "Wednesday, May 6th, 2026" [ref=e749]: "6"
+                - gridcell "Thursday, May 7th, 2026" [ref=e750]:
+                  - button "Thursday, May 7th, 2026" [ref=e751]: "7"
+                - gridcell "Friday, May 8th, 2026" [ref=e752]:
+                  - button "Friday, May 8th, 2026" [ref=e753]: "8"
+                - gridcell "Saturday, May 9th, 2026" [ref=e754]:
+                  - button "Saturday, May 9th, 2026" [ref=e755]: "9"
+        - list [ref=e135]:
+          - listitem [ref=e136]:
+            - button "תזמון פגישות" [ref=e137]:
+              - img [ref=e138]
+              - generic [ref=e141]: תזמון פגישות
+              - img [ref=e142]
+        - generic [ref=e146]:
+          - img [ref=e147]
+          - textbox "פגישה עם..." [ref=e150]
+        - generic [ref=e152]:
+          - button "me@vmnog.com" [expanded] [ref=e153]:
+            - generic [ref=e154]: me@vmnog.com
+            - img [ref=e155]
+          - list [ref=e159]:
+            - listitem [ref=e160]:
+              - button "me@vmnog.com" [ref=e161]:
+                - generic [ref=e163]: me@vmnog.com
+                - button [ref=e164]:
+                  - img [ref=e165]
+            - listitem [ref=e168]:
+              - button "Personal" [ref=e169]:
+                - generic [ref=e171]: Personal
+                - button [ref=e172]:
+                  - img [ref=e173]
+            - listitem [ref=e176]:
+              - button "Work" [ref=e177]:
+                - generic [ref=e179]: Work
+                - button [ref=e180]:
+                  - img [ref=e181]
+            - listitem [ref=e184]:
+              - button "Family" [ref=e185]:
+                - generic [ref=e187]: Family
+                - button [ref=e188]:
+                  - img [ref=e189]
+            - listitem [ref=e192]:
+              - button "Side Projects" [ref=e193]:
+                - generic [ref=e195]: Side Projects
+                - button [ref=e196]:
+                  - img [ref=e197]
+            - listitem [ref=e200]:
+              - button "Fitness" [ref=e201]:
+                - generic [ref=e203]: Fitness
+                - button [ref=e204]:
+                  - img [ref=e205]
+            - listitem [ref=e208]:
+              - button "Holidays in Brazil" [ref=e209]:
+                - img [ref=e211]
+                - generic [ref=e215]: Holidays in Brazil
+                - button [ref=e216]:
+                  - img [ref=e217]
+        - list [ref=e222]:
+          - listitem [ref=e223]:
+            - button "הוספת פונקציית לוח שנה" [ref=e224]:
+              - img [ref=e225]
+              - generic [ref=e226]: הוספת פונקציית לוח שנה
+      - generic [ref=e228]:
+        - link [ref=e229]:
+          - /url: https://github.com/vmnog/calendarcn
+          - img
+        - button "Toggle theme" [ref=e230]:
+          - img
+          - generic [ref=e231]: Toggle theme
+    - main [ref=e232]:
+      - generic [ref=e233]:
+        - generic [ref=e234]:
+          - button "Toggle Calendar Sidebar" [ref=e235]:
+            - img
+            - generic [ref=e236]: Toggle Calendar Sidebar
+          - button "היום" [ref=e237]
+          - generic [ref=e238]:
+            - button "Previous week" [ref=e239]:
+              - img
+              - generic [ref=e240]: Previous week
+            - button "Next week" [ref=e241]:
+              - img
+              - generic [ref=e242]: Next week
+          - heading "אפריל 2026" [level=2] [ref=e756]
+        - generic [ref=e244]:
+          - button "חודש" [active] [ref=e757]:
+            - text: חודש
+            - img
+          - img "User" [ref=e607]
+      - generic [ref=e758]:
+        - generic [ref=e759]:
+          - generic [ref=e760]: יום ראשון
+          - generic [ref=e761]: יום שני
+          - generic [ref=e762]: יום שלישי
+          - generic [ref=e763]: יום רביעי
+          - generic [ref=e764]: יום חמישי
+          - generic [ref=e765]: יום שישי
+          - generic [ref=e766]: יום שבת
+        - generic [ref=e767]:
+          - generic [ref=e769]:
+            - generic [ref=e771]: "29"
+            - generic [ref=e773]: "30"
+            - generic [ref=e775]: "31"
+            - generic [ref=e777]: Apr 1
+            - generic [ref=e779]: "2"
+            - generic [ref=e781]: "3"
+            - generic [ref=e783]: "4"
+          - generic [ref=e785]:
+            - generic [ref=e787]: "5"
+            - generic [ref=e789]: "6"
+            - generic [ref=e791]: "7"
+            - generic [ref=e793]: "8"
+            - generic [ref=e795]: "9"
+            - generic [ref=e797]: "10"
+            - generic [ref=e799]: "11"
+          - generic [ref=e801]:
+            - generic [ref=e803]: "12"
+            - generic [ref=e805]: "13"
+            - generic [ref=e807]: "14"
+            - generic [ref=e809]: "15"
+            - generic [ref=e811]: "16"
+            - generic [ref=e813]: "17"
+            - generic [ref=e815]: "18"
+          - generic [ref=e817]:
+            - generic [ref=e819]: "19"
+            - generic [ref=e821]: "20"
+            - generic [ref=e823]: "21"
+            - generic [ref=e825]: "22"
+            - generic [ref=e827]: "23"
+            - generic [ref=e829]: "24"
+            - generic [ref=e831]: "25"
+          - generic [ref=e833]:
+            - generic [ref=e835]: "26"
+            - generic [ref=e837]: "27"
+            - generic [ref=e839]: "28"
+            - generic [ref=e841]: "29"
+            - generic [ref=e843]: "30"
+            - generic [ref=e845]: May 1
+            - generic [ref=e847]: "2"
+    - generic [ref=e443]:
+      - generic [ref=e445]:
+        - generic [ref=e446]:
+          - img [ref=e447]
+          - textbox "חיפוש אירועים" [ref=e451]
+        - button [ref=e452]:
+          - img
+      - generic [ref=e454]:
+        - generic [ref=e455]: קיצורי דרך שימושיים
+        - generic [ref=e457]:
+          - generic [ref=e458]:
+            - generic [ref=e459]: תפריט פקודות
+            - generic [ref=e460]:
+              - generic: ⌘
+              - generic: K
+          - generic [ref=e461]:
+            - generic [ref=e462]: לוח שנה בשורת התפריטים
+            - generic [ref=e463]:
+              - generic: control
+              - generic: ⌘
+              - generic: K
+          - generic [ref=e464]:
+            - generic [ref=e465]: הצג/הסתר סרגל צד
+            - generic [ref=e466]:
+              - generic: "`"
+          - generic [ref=e467]:
+            - generic [ref=e468]: הצג יומן של חבר/ה לצוות
+            - generic [ref=e469]:
+              - generic: P
+          - generic [ref=e470]:
+            - generic [ref=e471]: מעבר לתאריך
+            - generic [ref=e472]:
+              - generic: .
+          - generic [ref=e473]:
+            - generic [ref=e474]: כל קיצורי המקלדת
+            - generic [ref=e475]:
+              - generic: "?"
+  - button "Open Next.js Dev Tools" [ref=e481] [cursor=pointer]:
+    - img [ref=e482]
+  - alert [ref=e608]
+  - button "/agentation v1.2.0 Output Detail Standard Marker Colour Purple Blue Cyan Green Yellow Orange Red Clear after output Block page interactions" [ref=e848] [cursor=pointer]:
+    - img [ref=e611]
+    - generic:
+      - button "Pause animations":
+        - img
+      - button "Hide markers" [disabled]:
+        - img
+      - button "Copy feedback" [disabled]:
+        - img
+      - button "Clear all" [disabled]:
+        - img
+      - button "Settings":
+        - img
+      - button "Exit feedback mode":
+        - img
+    - generic:
+      - generic:
+        - generic: /agentation
+        - generic: v1.2.0
+        - button "Switch to light mode":
+          - img
+      - generic:
+        - generic:
+          - generic:
+            - text: Output Detail
+            - generic:
+              - img
+          - button "Standard":
+            - generic: Standard
+      - generic:
+        - generic: Marker Colour
+        - generic:
+          - generic:
+            - generic "Purple"
+          - generic:
+            - generic "Blue"
+          - generic:
+            - generic "Cyan"
+          - generic:
+            - generic "Green"
+          - generic:
+            - generic "Yellow"
+          - generic:
+            - generic "Orange"
+          - generic:
+            - generic "Red"
+      - generic:
+        - generic:
+          - checkbox "Clear after output"
+          - generic:
+            - text: Clear after output
+            - generic:
+              - img
+        - generic:
+          - checkbox "Block page interactions"
+          - generic: Block page interactions

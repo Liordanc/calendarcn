@@ -1,0 +1,483 @@
+- generic:
+  - generic:
+    - generic:
+      - heading [level=2]: Command Menu
+      - paragraph: Search for a command to run...
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - navigation:
+                    - generic:
+                      - button:
+                        - img
+                    - generic:
+                      - button:
+                        - img
+                  - generic:
+                    - grid:
+                      - rowgroup:
+                        - row:
+                          - columnheader
+                          - columnheader: Su
+                          - columnheader: Mo
+                          - columnheader: Tu
+                          - columnheader: We
+                          - columnheader: Th
+                          - columnheader: Fr
+                          - columnheader: Sa
+                      - rowgroup:
+                        - row:
+                          - rowheader:
+                            - generic: "14"
+                          - gridcell:
+                            - button: "29"
+                          - gridcell:
+                            - button: "30"
+                          - gridcell:
+                            - button: "31"
+                          - gridcell:
+                            - button: "1"
+                          - gridcell:
+                            - button: "2"
+                          - gridcell:
+                            - button: "3"
+                          - gridcell:
+                            - button: "4"
+                        - row:
+                          - rowheader:
+                            - generic: "15"
+                          - gridcell:
+                            - button: "5"
+                          - gridcell:
+                            - button: "6"
+                          - gridcell:
+                            - button: "7"
+                          - gridcell [selected]:
+                            - button: "8"
+                          - gridcell:
+                            - button: "9"
+                          - gridcell:
+                            - button: "10"
+                          - gridcell:
+                            - button: "11"
+                        - row:
+                          - rowheader:
+                            - generic: "16"
+                          - gridcell:
+                            - button: "12"
+                          - gridcell:
+                            - button: "13"
+                          - gridcell:
+                            - button: "14"
+                          - gridcell:
+                            - button: "15"
+                          - gridcell:
+                            - button: "16"
+                          - gridcell:
+                            - button: "17"
+                          - gridcell:
+                            - button: "18"
+                        - row:
+                          - rowheader:
+                            - generic: "17"
+                          - gridcell:
+                            - button: "19"
+                          - gridcell:
+                            - button: "20"
+                          - gridcell:
+                            - button: "21"
+                          - gridcell:
+                            - button: "22"
+                          - gridcell:
+                            - button: "23"
+                          - gridcell:
+                            - button: "24"
+                          - gridcell:
+                            - button: "25"
+                        - row:
+                          - rowheader:
+                            - generic: "18"
+                          - gridcell:
+                            - button: "26"
+                          - gridcell:
+                            - button: "27"
+                          - gridcell:
+                            - button: "28"
+                          - gridcell:
+                            - button: "29"
+                          - gridcell:
+                            - button: "30"
+                          - gridcell:
+                            - button: "1"
+                          - gridcell:
+                            - button: "2"
+                        - row:
+                          - rowheader:
+                            - generic: "19"
+                          - gridcell:
+                            - button: "3"
+                          - gridcell:
+                            - button: "4"
+                          - gridcell:
+                            - button: "5"
+                          - gridcell:
+                            - button: "6"
+                          - gridcell:
+                            - button: "7"
+                          - gridcell:
+                            - button: "8"
+                          - gridcell:
+                            - button: "9"
+          - generic:
+            - generic:
+              - list:
+                - listitem:
+                  - button:
+                    - img
+                    - generic: תזמון פגישות
+                    - img
+          - generic:
+            - generic:
+              - img
+              - textbox:
+                - /placeholder: פגישה עם...
+          - generic:
+            - generic:
+              - button [expanded]:
+                - generic: me@vmnog.com
+                - img
+              - generic:
+                - generic:
+                  - list:
+                    - listitem:
+                      - button:
+                        - generic: me@vmnog.com
+                        - button:
+                          - img
+                    - listitem:
+                      - button:
+                        - generic: Personal
+                        - button:
+                          - img
+                    - listitem:
+                      - button:
+                        - generic: Work
+                        - button:
+                          - img
+                    - listitem:
+                      - button:
+                        - generic: Family
+                        - button:
+                          - img
+                    - listitem:
+                      - button:
+                        - generic: Side Projects
+                        - button:
+                          - img
+                    - listitem:
+                      - button:
+                        - generic: Fitness
+                        - button:
+                          - img
+                    - listitem:
+                      - button:
+                        - generic:
+                          - img
+                        - generic: Holidays in Brazil
+                        - button:
+                          - img
+          - generic:
+            - generic:
+              - list:
+                - listitem:
+                  - button:
+                    - img
+                    - generic: הוספת פונקציית לוח שנה
+        - generic:
+          - generic:
+            - link:
+              - /url: https://github.com/vmnog/calendarcn
+              - img
+            - button:
+              - img
+              - generic: Toggle theme
+    - main:
+      - generic:
+        - generic:
+          - button:
+            - img
+            - generic: Toggle Calendar Sidebar
+          - button: היום
+          - generic:
+            - button:
+              - img
+              - generic: Previous week
+            - button:
+              - img
+              - generic: Next week
+          - heading [level=2]: אפריל 2026 | שבוע 15
+        - generic:
+          - button [expanded]:
+            - text: שבוע
+            - img
+          - generic:
+            - img
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: יום א׳
+                        - generic: "29"
+                      - generic:
+                        - generic: יום ב׳
+                        - generic: "30"
+                      - generic:
+                        - generic: יום ג׳
+                        - generic: "31"
+                      - generic:
+                        - generic: יום ד׳
+                        - generic: "1"
+                      - generic:
+                        - generic: יום ה׳
+                        - generic: "2"
+                      - generic:
+                        - generic: יום ו׳
+                        - generic: "3"
+                      - generic:
+                        - generic: שבת
+                        - generic: "4"
+                      - generic:
+                        - generic: יום א׳
+                        - generic: "5"
+                      - generic:
+                        - generic: יום ב׳
+                        - generic: "6"
+                      - generic:
+                        - generic: יום ג׳
+                        - generic: "7"
+                      - generic:
+                        - generic: יום ד׳
+                        - generic: "8"
+                      - generic:
+                        - generic: יום ה׳
+                        - generic: "9"
+                      - generic:
+                        - generic: יום ו׳
+                        - generic: "10"
+                      - generic:
+                        - generic: שבת
+                        - generic: "11"
+                      - generic:
+                        - generic: יום א׳
+                        - generic: "12"
+                      - generic:
+                        - generic: יום ב׳
+                        - generic: "13"
+                      - generic:
+                        - generic: יום ג׳
+                        - generic: "14"
+                      - generic:
+                        - generic: יום ד׳
+                        - generic: "15"
+                      - generic:
+                        - generic: יום ה׳
+                        - generic: "16"
+                      - generic:
+                        - generic: יום ו׳
+                        - generic: "17"
+                      - generic:
+                        - generic: שבת
+                        - generic: "18"
+            - generic:
+              - generic:
+                - generic: All-day
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic: 01:00
+                - generic:
+                  - generic: 02:00
+                - generic:
+                  - generic: 03:00
+                - generic:
+                  - generic: 04:00
+                - generic:
+                  - generic: 05:00
+                - generic:
+                  - generic: 06:00
+                - generic:
+                  - generic: 07:00
+                - generic:
+                  - generic: 08:00
+                - generic:
+                  - generic: 09:00
+                - generic:
+                  - generic: 10:00
+                - generic:
+                  - generic: 11:00
+                - generic:
+                  - generic: 12:00
+                - generic:
+                  - generic: 13:00
+                - generic:
+                  - generic: 14:00
+                - generic:
+                  - generic: 15:00
+                - generic:
+                  - generic: 16:00
+                - generic:
+                  - generic: 17:00
+                - generic:
+                  - generic: 18:00
+                - generic:
+                  - generic: 19:00
+                - generic:
+                  - generic: 20:00
+                - generic:
+                  - generic: 21:00
+                - generic:
+                  - generic: 22:00
+                - generic:
+                  - generic: 23:00
+              - generic:
+                - button [ref=e614] [cursor=pointer]:
+                  - generic [ref=e406]: Team Standup
+                - button [ref=e615] [cursor=pointer]:
+                  - generic [ref=e411]:
+                    - generic [ref=e412]: Q2 Planning
+                    - generic [ref=e413]: 10 AM–12 PM
+                - button [ref=e616] [cursor=pointer]:
+                  - generic [ref=e418]:
+                    - generic [ref=e419]: Month-End Report
+                    - generic [ref=e420]: 10–11:30 AM
+                - button [ref=e617] [cursor=pointer]:
+                  - generic [ref=e426]: 1:1 with Manager
+                - button [ref=e618] [cursor=pointer]:
+                  - generic [ref=e431]:
+                    - generic [ref=e432]: Gym
+                    - generic [ref=e433]: 6–7:30 PM
+                - button [ref=e619] [cursor=pointer]:
+                  - generic [ref=e438]:
+                    - generic [ref=e439]: Friday Wrap-up
+                    - generic [ref=e440]: 4–5 PM
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - img
+                - textbox:
+                  - /placeholder: חיפוש אירועים
+              - button:
+                - img
+          - generic:
+            - generic:
+              - generic: קיצורי דרך שימושיים
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: תפריט פקודות
+                    - generic:
+                      - generic: ⌘
+                      - generic: K
+                  - generic:
+                    - generic: לוח שנה בשורת התפריטים
+                    - generic:
+                      - generic: control
+                      - generic: ⌘
+                      - generic: K
+                  - generic:
+                    - generic: הצג/הסתר סרגל צד
+                    - generic:
+                      - generic: "`"
+                  - generic:
+                    - generic: הצג יומן של חבר/ה לצוות
+                    - generic:
+                      - generic: P
+                  - generic:
+                    - generic: מעבר לתאריך
+                    - generic:
+                      - generic: .
+                  - generic:
+                    - generic: כל קיצורי המקלדת
+                    - generic:
+                      - generic: "?"
+  - button "Open Next.js Dev Tools" [ref=e481] [cursor=pointer]:
+    - img [ref=e482]
+  - alert
+  - button [ref=e620] [cursor=pointer]:
+    - img [ref=e611]
+    - generic:
+      - button:
+        - img
+      - button [disabled]:
+        - img
+      - button [disabled]:
+        - img
+      - button [disabled]:
+        - img
+      - button:
+        - img
+      - button:
+        - img
+    - generic:
+      - generic:
+        - generic: /agentation
+        - generic: v1.2.0
+        - button:
+          - img
+      - generic:
+        - generic:
+          - generic:
+            - text: Output Detail
+            - generic:
+              - img
+          - button:
+            - generic: Standard
+      - generic:
+        - generic: Marker Colour
+      - generic:
+        - generic:
+          - generic:
+            - text: Clear after output
+            - generic:
+              - img
+        - generic:
+          - generic: Block page interactions
+  - menu "שבוע" [active] [ref=e621]:
+    - menuitem "יום 1 או D" [ref=e622]:
+      - text: יום
+      - generic [ref=e623]:
+        - generic: "1"
+        - generic [ref=e624]: או
+        - generic: D
+    - menuitem "שבוע 0 או W" [ref=e625]:
+      - img
+      - text: שבוע
+      - generic [ref=e626]:
+        - generic: "0"
+        - generic [ref=e627]: או
+        - generic: W
+    - menuitem "חודש M" [ref=e628]:
+      - text: חודש
+      - generic [ref=e629]:
+        - generic: M
+    - separator [ref=e630]
+    - menuitem "מספר ימים" [ref=e631]:
+      - text: מספר ימים
+      - img
+    - separator [ref=e632]
+    - menuitem "הגדרות תצוגה" [ref=e633]:
+      - text: הגדרות תצוגה
+      - img

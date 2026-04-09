@@ -42,6 +42,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import type { CalendarEvent, EventColor } from "./week-view-types";
+import { useTranslation } from "@/hooks/use-translation";
+import type { TranslationType } from "@/lib/locales/he";
 
 interface EventDetailPanelProps {
   event: CalendarEvent;
@@ -80,11 +82,7 @@ function formatDuration(start: Date, end: Date): string {
 }
 
 function formatTimeDisplay(date: Date): string {
-  const minutes = date.getMinutes();
-  if (minutes === 0) {
-    return format(date, "h a");
-  }
-  return format(date, "h:mm a");
+  return format(date, "HH:mm");
 }
 
 interface ParsedTime {
@@ -166,7 +164,7 @@ function applyTimeToDate(base: Date, hours: number, minutes: number): Date {
 }
 
 function formatDateDisplay(date: Date): string {
-  return format(date, "EEE MMM d");
+  return format(date, "EEEE, d בMMMM yyyy");
 }
 
 /**
@@ -194,14 +192,14 @@ function parseDateInput(input: string, referenceDate: Date): Date | null {
   return parsed;
 }
 
-function formatVisibility(visibility?: "default" | "public" | "private"): string {
+function formatVisibility(visibility: "default" | "public" | "private" | undefined, t: TranslationType): string {
   if (visibility === "public") {
-    return "Public";
+    return t.eventDetails.public;
   }
   if (visibility === "private") {
-    return "Private";
+    return t.eventDetails.private;
   }
-  return "Default visibility";
+  return t.eventDetails.defaultVisibility;
 }
 
 function FieldRow({
@@ -261,12 +259,6 @@ function RecurrenceDisplay({ recurrence }: { recurrence: string }) {
 const EVENT_TYPES = ["Event", "Focus time", "Out of office", "Birthday"] as const;
 type EventType = (typeof EVENT_TYPES)[number];
 
-const EVENT_TYPE_TOOLTIPS: Partial<Record<EventType, string>> = {
-  "Focus time": "Create a focus time event with the option to automatically decline meetings during this time. Available for work and school accounts.",
-  "Out of office": "Create an out of office (OOO) event with the option to automatically decline meetings during this time. Available for work and school accounts.",
-  "Birthday": "Create a birthday event to keep track of a person's upcoming birthdays. Birthdays from your Google Contacts may appear on a separate Birthday calendar.",
-};
-
 function EventTypeHelpIcon({ tooltip }: { tooltip?: string }) {
   const [tooltipPos, setTooltipPos] = React.useState<{ top: number; left: number } | null>(null);
 
@@ -285,7 +277,7 @@ function EventTypeHelpIcon({ tooltip }: { tooltip?: string }) {
 
   return (
     <span
-      className="ml-auto shrink-0 opacity-0 group-hover/item:opacity-100 transition-opacity"
+      className="ms-auto shrink-0 opacity-0 group-hover/item:opacity-100 transition-opacity"
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
       onMouseEnter={handleMouseEnter}
@@ -306,6 +298,19 @@ function EventTypeHelpIcon({ tooltip }: { tooltip?: string }) {
 }
 
 export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek, headerActions }: EventDetailPanelProps) {
+  const { t } = useTranslation();
+  const eventTypeTranslations: Record<EventType, string> = {
+    "Event": t.eventDetails.types.event,
+    "Focus time": t.eventDetails.types.focusTime,
+    "Out of office": t.eventDetails.types.outOfOffice,
+    "Birthday": t.eventDetails.types.birthday,
+  };
+  const eventTypeTooltips: Partial<Record<EventType, string>> = {
+    "Focus time": t.eventDetails.types.tooltips.focusTime,
+    "Out of office": t.eventDetails.types.tooltips.outOfOffice,
+    "Birthday": t.eventDetails.types.tooltips.birthday,
+  };
+
   const color = event.color ?? "blue";
   const [eventType, setEventType] = React.useState<EventType>("Event");
   const [eventDropdownOpen, setEventDropdownOpen] = React.useState(false);
@@ -681,8 +686,8 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
       <div className="flex items-center justify-between px-4">
         <DropdownMenu open={eventDropdownOpen} onOpenChange={(open) => { setEventDropdownOpen(open); if (open) setHoveredOther(false); }}>
           <DropdownMenuTrigger asChild>
-            <button type="button" className={cn("flex items-center gap-0.5 text-xs font-medium rounded-sm border border-transparent px-2.5 py-1.5 -ml-2.5 gap-1.5 hover:border-[#373737]", eventDropdownOpen ? "bg-[#252525] text-white" : "text-foreground")}>
-              {eventType}
+            <button type="button" className={cn("flex items-center gap-0.5 text-xs font-medium rounded-sm border border-transparent px-2.5 py-1.5 -ms-2.5 gap-1.5 hover:border-[#373737]", eventDropdownOpen ? "bg-[#252525] text-white" : "text-foreground")}>
+              {eventTypeTranslations[eventType]}
               <ChevronDown className={cn("size-3.5", eventDropdownOpen ? "text-[#595959]" : "text-[#C7C5C1] dark:text-[#595959]")} />
             </button>
           </DropdownMenuTrigger>
@@ -693,19 +698,19 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
               onMouseEnter={() => setHoveredOther(false)}
             >
               <Check className="size-3.5" />
-              <span className="flex-1">{eventType}</span>
-              <EventTypeHelpIcon tooltip={EVENT_TYPE_TOOLTIPS[eventType]} />
+              <span className="flex-1">{eventTypeTranslations[eventType]}</span>
+              <EventTypeHelpIcon tooltip={eventTypeTooltips[eventType]} />
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-[#303030]" />
             {otherTypes.map((type) => (
               <DropdownMenuItem
                 key={type}
-                className="group/item text-xs text-white focus:bg-[#303030] focus:text-white pl-8"
+                className="group/item text-xs text-white focus:bg-[#303030] focus:text-white ps-8"
                 onSelect={() => setEventType(type)}
                 onMouseEnter={() => setHoveredOther(true)}
               >
-                <span className="flex-1">{type}</span>
-                <EventTypeHelpIcon tooltip={EVENT_TYPE_TOOLTIPS[type]} />
+                <span className="flex-1">{eventTypeTranslations[type]}</span>
+                <EventTypeHelpIcon tooltip={eventTypeTooltips[type]} />
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
@@ -720,24 +725,24 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
             <DropdownMenuContent align="start" side="left" className="min-w-[180px] bg-[#252525] border-[#303030]">
               <DropdownMenuItem className="text-xs text-white focus:!bg-[#303030] focus:!text-white">
                 <SquareDashed className="size-3.5" />
-                Cut
-                <DropdownMenuShortcut className="text-white/40">⌘X</DropdownMenuShortcut>
+                {t.actions.cut}
+                <DropdownMenuShortcut className="text-white/40" dir="ltr">⌘X</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem className="text-xs text-white focus:!bg-[#303030] focus:!text-white">
                 <TabletSmartphone className="size-3.5" />
-                Copy
-                <DropdownMenuShortcut className="text-white/40">⌘C</DropdownMenuShortcut>
+                {t.actions.copy}
+                <DropdownMenuShortcut className="text-white/40" dir="ltr">⌘C</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem className="text-xs text-white focus:!bg-[#303030] focus:!text-white">
                 <Copy className="size-3.5" />
-                Duplicate
-                <DropdownMenuShortcut className="text-white/40">⌘D</DropdownMenuShortcut>
+                {t.actions.duplicate}
+                <DropdownMenuShortcut className="text-white/40" dir="ltr">⌘D</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-[#303030]" />
               <DropdownMenuItem className="text-xs text-[#E56458] focus:!bg-[#DE5551] focus:!text-white focus:[&>svg]:!text-white focus:[&>[data-slot=dropdown-menu-shortcut]]:!text-white">
                 <Trash2 className="size-3.5 text-[#E56458]" />
-                Delete
-                <DropdownMenuShortcut className="text-white/40 tracking-normal">delete</DropdownMenuShortcut>
+                {t.actions.delete}
+                <DropdownMenuShortcut className="text-white/40 tracking-normal" dir="ltr">delete</DropdownMenuShortcut>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -749,12 +754,13 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
       <input
         ref={titleRef}
         type="text"
+        dir="auto"
         value={titleValue}
         onChange={handleTitleChange}
         onFocus={handleTitleFocus}
         onBlur={commitTitle}
         onKeyDown={handleTitleKeyDown}
-        placeholder="Title"
+        placeholder={event.title || "כותרת"}
         className="text-foreground placeholder:text-[#C7C5C1] dark:placeholder:text-[#595959] mx-2 rounded-sm border border-transparent bg-transparent px-2 py-1.5 text-xs outline-none hover:border-[#373737] focus:border-[#242424] focus:bg-[#242424]"
       />
 
@@ -797,7 +803,7 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
             )}
             onClick={event.isAllDay ? undefined : () => endTimeRef.current?.focus()}
           >
-            <span className="mr-2 shrink-0 text-base leading-4 text-[#C7C5C1] dark:text-[#595959]">→</span>
+            <span className="me-2 shrink-0 text-base leading-4 text-[#C7C5C1] dark:text-[#595959]">→</span>
             <input
               ref={endTimeRef}
               type="text"
@@ -820,10 +826,10 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
       )}
 
       {/* Date — editable inline input(s), indented to align with time text */}
-      <div className={cn("flex items-center gap-2 -mt-2", (event.start.getHours() !== 0 || event.start.getMinutes() !== 0 || event.end.getHours() !== 0 || event.end.getMinutes() !== 0) ? "ml-8" : "ml-4")}>
+      <div className={cn("flex items-center gap-2 -mt-2", (event.start.getHours() !== 0 || event.start.getMinutes() !== 0 || event.end.getHours() !== 0 || event.end.getMinutes() !== 0) ? "ms-8" : "ms-4")}>
         {/* Start date */}
         <div
-          className="mr-0 flex min-w-[6.5rem] self-start cursor-text items-center rounded-sm border border-transparent px-2 py-1.5 hover:border-[#373737] has-[:focus]:border-[#242424] has-[:focus]:bg-[#242424]"
+          className="me-0 flex min-w-[6.5rem] self-start cursor-text items-center rounded-sm border border-transparent px-2 py-1.5 hover:border-[#373737] has-[:focus]:border-[#242424] has-[:focus]:bg-[#242424]"
           onClick={() => dateRef.current?.focus()}
         >
           <input
@@ -873,7 +879,7 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
               onClick={(e) => e.stopPropagation()}
               className="data-[state=unchecked]:!bg-[#C7C5C1] dark:data-[state=unchecked]:!bg-[#595959] data-[state=checked]:!bg-[#3A85D3]"
             />
-            <span className="text-foreground text-xs">All-day</span>
+            <span className="text-foreground text-xs">{t.common.allDay}</span>
           </div>
 
           {/* Timezone row — hidden when all-day */}
@@ -903,19 +909,19 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
           ) : (
             <div className="flex items-center gap-3 px-4">
               <RefreshCcw className="size-4 shrink-0 text-[#C7C5C1] dark:text-[#595959]" />
-              <span className="text-xs text-[#C7C5C1] dark:text-[#595959]">Repeat</span>
+              <span className="text-xs text-[#C7C5C1] dark:text-[#595959]">{t.eventDetails.repeat}</span>
             </div>
           )}
         </>
       ) : (
-        <div className="-mt-2 flex items-center pl-8">
+        <div className="-mt-2 flex items-center ps-8">
           <div
             className="group/options flex cursor-default items-center gap-4 rounded-sm px-2 py-1.5 hover:bg-[#E8E8E4] dark:hover:bg-[#242424]"
             onClick={() => setOptionsExpanded(true)}
           >
-            <span className="text-xs text-[#C7C5C1] dark:text-[#595959] dark:group-hover/options:text-[#636363]">All-day</span>
-            <span className="text-xs text-[#C7C5C1] dark:text-[#595959] dark:group-hover/options:text-[#636363]">Time zone</span>
-            <span className="text-xs text-[#C7C5C1] dark:text-[#595959] dark:group-hover/options:text-[#636363]">Repeat</span>
+            <span className="text-xs text-[#C7C5C1] dark:text-[#595959] dark:group-hover/options:text-[#636363]">{t.common.allDay}</span>
+            <span className="text-xs text-[#C7C5C1] dark:text-[#595959] dark:group-hover/options:text-[#636363]">{t.eventDetails.timeZone}</span>
+            <span className="text-xs text-[#C7C5C1] dark:text-[#595959] dark:group-hover/options:text-[#636363]">{t.eventDetails.repeat}</span>
           </div>
         </div>
       )}
@@ -925,10 +931,10 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
 
       {/* Field sections */}
       <div className="flex flex-col px-4">
-        <FieldRow icon={User} label="Participants and Rooms" />
-        <FieldRow icon={Video} label="Conferencing" />
-        <FieldRow icon={NotepadText} label="AI Meeting Notes and Docs" />
-        <FieldRow icon={MapPin} label="Location" value={event.location} />
+        <FieldRow icon={User} label={t.eventDetails.participants} />
+        <FieldRow icon={Video} label={t.eventDetails.conferencing} />
+        <FieldRow icon={NotepadText} label={t.eventDetails.notes} />
+        <FieldRow icon={MapPin} label={t.eventDetails.location} value={event.location} />
       </div>
 
       {/* Divider */}
@@ -936,7 +942,7 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
 
       {/* Description */}
       <div className="flex flex-col gap-1 px-4">
-        <span className="text-xs text-[#C7C5C1] dark:text-[#595959]">Description</span>
+        <span className="text-xs text-[#C7C5C1] dark:text-[#595959]">{t.eventDetails.description}</span>
         {event.description && (
           <span className="text-foreground text-xs">{event.description}</span>
         )}
@@ -949,17 +955,17 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
       <div className="flex items-center gap-2 px-4">
         <div className={cn("size-3 rounded-xs", colorDotClass[color])} />
         <span className="text-foreground text-xs">
-          {event.calendarEmail ?? event.calendarId ?? "Calendar"}
+          {event.calendarEmail ?? event.calendarId ?? t.eventDetails.calendar}
         </span>
       </div>
 
       {/* Status */}
-      <div className="mt-1 grid grid-cols-2 pl-9">
+      <div className="mt-1 grid grid-cols-2 ps-9">
         <span className="text-foreground text-xs font-medium capitalize">
-          {event.status ?? "Busy"}
+          {event.status === "free" ? t.eventDetails.free : t.eventDetails.busy}
         </span>
         <span className="text-foreground text-xs font-medium">
-          {formatVisibility(event.visibility)}
+          {formatVisibility(event.visibility, t)}
         </span>
       </div>
 
@@ -967,16 +973,16 @@ export function EventDetailPanel({ event, onEventChange, onPrevWeek, onNextWeek,
       <div className="mt-1 flex flex-col gap-3 px-4">
         <div className="flex items-center gap-2">
           <Bell className="size-4 text-[#C7C5C1] dark:text-[#595959]" />
-          <span className="text-xs text-[#C7C5C1] dark:text-[#595959]">Reminders</span>
+          <span className="text-xs text-[#C7C5C1] dark:text-[#595959]">{t.eventDetails.reminders}</span>
         </div>
         {event.reminders && event.reminders.length > 0 && (
           event.reminders.map((reminder) => (
             <span
               key={`${reminder.amount}-${reminder.unit}`}
-              className="text-foreground pl-6 text-xs"
+              className="text-foreground ps-6 text-xs"
             >
               <span className="font-medium">{reminder.amount}{reminder.unit.replace(/s$/, "")}</span>
-              {" "}before
+              {" "}{t.eventDetails.before}
             </span>
           ))
         )}

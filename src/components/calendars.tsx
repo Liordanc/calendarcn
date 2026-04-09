@@ -78,7 +78,7 @@ export function Calendars({ accounts }: CalendarsProps) {
               >
                 <CollapsibleTrigger>
                   <span className="truncate">{account.email}</span>
-                  <ChevronRight className="ml-auto shrink-0 opacity-0 transition-transform group-hover/label:opacity-100 group-data-[state=open]/collapsible:rotate-90" />
+                  <ChevronRight className="ms-auto shrink-0 opacity-0 transition-transform group-hover/label:opacity-100 group-data-[state=open]/collapsible:rotate-90" />
                 </CollapsibleTrigger>
               </SidebarGroupLabel>
               <CollapsibleContent>
@@ -93,7 +93,7 @@ export function Calendars({ accounts }: CalendarsProps) {
                           key={calendar.name}
                           className="group/calendar-item"
                         >
-                          <SidebarMenuButton className="pr-1">
+                          <SidebarMenuButton className="pe-1">
                             <div
                               className={cn(
                                 "size-3 shrink-0 flex items-center justify-center rounded-xs",

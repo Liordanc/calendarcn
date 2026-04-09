@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { addDays, addWeeks, format, startOfDay, startOfWeek } from "date-fns";
+import { he } from "date-fns/locale";
 import { useTheme } from "next-themes";
 import { generateMockEvents } from "@/lib/mock-events";
 import { CommandMenu } from "@/components/command-menu";
@@ -27,7 +28,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ViewDropdown } from "@/components/view-dropdown";
-import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
   SidebarProvider,
@@ -39,9 +39,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Kbd } from "@/components/ui/kbd";
+import { useTranslation } from "@/hooks/use-translation";
 
 function PageContent() {
   const { theme, setTheme } = useTheme();
+  const { t } = useTranslation();
   const [leftSidebarOpen, setLeftSidebarOpen] = React.useState(true);
   const [view, setView] = React.useState<ViewType>("week");
   const [currentDate, setCurrentDate] = React.useState(() =>
@@ -254,15 +256,15 @@ function PageContent() {
         return;
       }
 
-      // J or ArrowLeft for previous period
-      if (e.key === "j" || e.key === "J" || e.key === "ArrowLeft") {
+      // J or ArrowRight for previous period
+      if (e.key === "j" || e.key === "J" || e.key === "ArrowRight") {
         e.preventDefault();
         goToPrev();
         return;
       }
 
-      // K or ArrowRight for next period
-      if (e.key === "k" || e.key === "K" || e.key === "ArrowRight") {
+      // K or ArrowLeft for next period
+      if (e.key === "k" || e.key === "K" || e.key === "ArrowLeft") {
         e.preventDefault();
         goToNext();
         return;
@@ -316,47 +318,67 @@ function PageContent() {
         visibleDays={visibleDays}
       />
       <SidebarInset className="flex flex-col overflow-hidden">
-        <header className="bg-background sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2">
-          <div className="flex flex-1 items-center gap-2 px-4">
+        <header className="bg-background sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between px-2 sm:px-6 border-b gap-2 overflow-hidden">
+          <div className="flex items-center gap-1 sm:gap-4 flex-1 min-w-0">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7 text-muted-foreground"
+                  className="size-8 text-muted-foreground hover:bg-accent shrink-0"
                   onClick={() => setLeftSidebarOpen((prev) => !prev)}
                 >
-                  <PanelLeftIcon />
+                  <PanelLeftIcon className="size-4" />
                   <span className="sr-only">Toggle Calendar Sidebar</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom">
-                {leftSidebarOpen ? "Close" : "Open"} sidebar{" "}
-                <Kbd className="ml-1">⌘</Kbd> <Kbd>/</Kbd>
+                {leftSidebarOpen ? "Close" : "Open"} sidebar <Kbd className="ms-1">⌘</Kbd> <Kbd>/</Kbd>
               </TooltipContent>
             </Tooltip>
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
-            />
-            <h1 className="text-xl">
-              <span className="font-extrabold">{monthName}</span>{" "}
-              <span className="font-extrabold">{year}</span>{" "}
-              <span className="text-muted-foreground text-xs">
-                {view === "day" && format(currentDate, "EEEE, MMM d")}
-                {view === "week" && `Week ${weekNumber}`}
-                {view === "month" && format(currentDate, "MMMM")}
-              </span>
-            </h1>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="px-3 font-medium shadow-sm h-8 hidden sm:flex shrink-0"
+              onClick={goToToday}
+            >
+              {t.actions.today}
+            </Button>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-muted-foreground hover:bg-accent"
+                onClick={goToPrev}
+              >
+                <ChevronRightIcon className="size-5" />
+                <span className="sr-only">
+                  {view === "day" ? "Previous day" : "Previous week"}
+                </span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-muted-foreground hover:bg-accent"
+                onClick={goToNext}
+              >
+                <ChevronLeftIcon className="size-5" />
+                <span className="sr-only">
+                  {view === "day" ? "Next day" : "Next week"}
+                </span>
+              </Button>
+            </div>
+
+            <h2 className="text-base sm:text-lg md:text-xl font-medium text-foreground tracking-tight ms-1 sm:ms-2 truncate">
+              {view === "day" && format(currentDate, "EEEE, d בMMMM, yyyy", { locale: he })}
+              {view === "week" && `${monthName} ${year} | ${t.views.week} ${weekNumber}`}
+              {view === "month" && `${format(currentDate, "MMMM", { locale: he })} ${year}`}
+            </h2>
           </div>
-          <div className="flex items-center gap-2 px-4">
-            <Avatar className="size-7">
-              <AvatarImage
-                src="https://github.com/vmnog.png"
-                alt="Victor Nogueira"
-              />
-              <AvatarFallback>VN</AvatarFallback>
-            </Avatar>
+
+          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
             <ViewDropdown
               view={view}
               numberOfDays={numberOfDays}
@@ -367,53 +389,29 @@ function PageContent() {
               onToggleDeclinedEvents={toggleDeclinedEvents}
               onToggleWeekNumbers={toggleWeekNumbers}
             />
-            <Button
-              variant="secondary"
-              size="sm"
-              className="px-3"
-              onClick={goToToday}
-            >
-              Today
-            </Button>
-            <div className="flex items-center">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8 text-muted-foreground"
-                onClick={goToPrev}
-              >
-                <ChevronLeftIcon className="size-4" />
-                <span className="sr-only">
-                  {view === "day" ? "Previous day" : "Previous week"}
-                </span>
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8 text-muted-foreground"
-                onClick={goToNext}
-              >
-                <ChevronRightIcon className="size-4" />
-                <span className="sr-only">
-                  {view === "day" ? "Next day" : "Next week"}
-                </span>
-              </Button>
-            </div>
+
+            <div className="w-px h-6 bg-border mx-1 hidden sm:block"></div>
+
+            <Avatar className="size-8 hidden sm:block">
+              <AvatarImage src="https://github.com/vmnog.png" alt="User" />
+              <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+
             {!rightSidebarOpen && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-7 text-muted-foreground"
+                    className="size-8 text-muted-foreground hover:bg-accent"
                     onClick={toggleSidebar}
                   >
-                    <PanelRightIcon />
+                    <PanelRightIcon className="size-4" />
                     <span className="sr-only">Toggle Navigation Sidebar</span>
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
-                  Open context panel <Kbd className="ml-1">/</Kbd>
+                  Open context panel <Kbd className="ms-1">/</Kbd>
                 </TooltipContent>
               </Tooltip>
             )}
@@ -453,7 +451,7 @@ function PageContent() {
 
 export default function Page() {
   return (
-    <SidebarProvider className="h-screen">
+    <SidebarProvider className="h-screen w-full overflow-hidden">
       <PageContent />
     </SidebarProvider>
   );

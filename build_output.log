@@ -1,0 +1,30 @@
+
+> calendarcn@0.1.0 build D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn
+> next build
+
+Γצ▓ Next.js 16.1.1 (Turbopack)
+
+  Creating an optimized production build ...
+Γ£ף Compiled successfully in 2.7s
+  Running TypeScript ...
+  Collecting page data using 15 workers ...
+Error: Failed to collect configuration for /_not-found
+    at ignore-listed frames {
+  [cause]: TypeError: a.i(...).createContext is not a function
+      at module evaluation (D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn\.next\server\chunks\ssr\[root-of-the-server]__671a1291._.js:1:40632)
+      at instantiateModule (D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn\.next\server\chunks\ssr\[turbopack]_runtime.js:740:9)
+      at getOrInstantiateModuleFromParent (D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn\.next\server\chunks\ssr\[turbopack]_runtime.js:763:12)
+      at Context.esmImport [as i] (D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn\.next\server\chunks\ssr\[turbopack]_runtime.js:228:20)
+      at module evaluation (D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn\.next\server\chunks\ssr\[root-of-the-server]__e3adb25a._.js:1:211)
+      at instantiateModule (D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn\.next\server\chunks\ssr\[turbopack]_runtime.js:740:9)
+      at getOrInstantiateModuleFromParent (D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn\.next\server\chunks\ssr\[turbopack]_runtime.js:763:12)
+      at Context.commonJsRequire [as r] (D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn\.next\server\chunks\ssr\[turbopack]_runtime.js:249:12)
+      at H.layout (D:\03 CODOING\07 GOOGLE APP SCRIPT\calendarcn\.next\server\chunks\ssr\1629d_next_dist_esm_build_templates_app-page_f880ad77.js:1:992)
+}
+
+> Build error occurred
+Error: Failed to collect page data for /_not-found
+    at ignore-listed frames {
+  type: 'Error'
+}
+ΓאיELIFECYCLEΓאי Command failed with exit code 1.

@@ -8,6 +8,7 @@ import {
   getWeek,
   isToday,
 } from "date-fns";
+import { he } from "date-fns/locale";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ import { WeekViewGrid } from "./week-view-grid";
 import { WeekViewTimeAxis } from "./week-view-time-axis";
 import { WeekViewTimeIndicator } from "./week-view-time-indicator";
 import { CalendarPopoverBoundaryProvider } from "./calendar-popover-context";
+import { MonthViewGrid } from "./month-view-grid";
 
 /** Minimum height of each hour row in pixels */
 const MIN_HOUR_HEIGHT = 48;
@@ -68,7 +70,7 @@ function generateWeekDays(
 
   return eachDayOfInterval({ start: startDate, end }).map((date) => ({
     date,
-    dayName: format(date, "EEE"),
+    dayName: format(date, "EEEEEE", { locale: he }),
     dayNumber: date.getDate(),
   }));
 }
@@ -88,7 +90,7 @@ function generateBufferedDays(
   return eachDayOfInterval({ start: bufferStart, end: bufferEnd }).map(
     (date) => ({
       date,
-      dayName: format(date, "EEE"),
+      dayName: format(date, "EEEEEE", { locale: he }),
       dayNumber: date.getDate(),
     }),
   );
@@ -101,9 +103,10 @@ function generateHours(): HourSlot[] {
   return Array.from({ length: 24 }, (_, i) => {
     const dateWithHour = new Date();
     dateWithHour.setHours(i, 0, 0, 0);
+    const hStr = i.toString().padStart(2, "0") as import("./week-view-types").Hour;
     return {
-      hour: i,
-      label: format(dateWithHour, "h a"),
+      hour: hStr,
+      label: format(dateWithHour, "HH:mm") as import("./week-view-types").TimeString,
     };
   });
 }
@@ -116,7 +119,7 @@ export function getCalendarHeaderInfo(
   weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6,
 ) {
   return {
-    monthName: format(currentDate, "MMMM"),
+    monthName: format(currentDate, "MMMM", { locale: he }),
     year: format(currentDate, "yyyy"),
     weekNumber: getWeek(currentDate, { weekStartsOn }),
   };
@@ -334,11 +337,17 @@ export function WeekView({
   }, [currentDate, triggerSlideAnimation]);
 
   // The base translateX centers on the visible days (skip dynamicBuffer columns)
-  const baseTranslateX = -(dynamicBuffer * dayColumnWidth);
-  const transformX = baseTranslateX + scrollOffset + slideOffset;
+  const isRTL = typeof document !== "undefined" 
+    ? document.documentElement.dir === "rtl" || document.documentElement.style.direction === "rtl"
+    : false;
+  const dirMultiplier = isRTL ? 1 : -1;
+
+  const baseTranslateX = (dynamicBuffer * dayColumnWidth) * dirMultiplier;
+  const transformX = baseTranslateX + (scrollOffset * dirMultiplier) + (slideOffset * dirMultiplier);
 
   const scrollStyle: React.CSSProperties = {
     width: `${(totalDays / VISIBLE_DAYS) * 100}%`,
+    height: "100%",
     transform: `translateX(${transformX}px)`,
     transition: isAnimating ? `transform ${200}ms ease-out` : "none",
   };
@@ -347,6 +356,27 @@ export function WeekView({
   const calendarBoundaryRef = React.useRef<HTMLDivElement>(null);
   // Ref for the header (weekday columns + all-day row) to measure its height for popover top inset
   const calendarHeaderRef = React.useRef<HTMLDivElement>(null);
+
+  if (view === "month") {
+    return (
+      <CalendarPopoverBoundaryProvider
+        boundaryRef={calendarBoundaryRef}
+        headerRef={calendarBoundaryRef}
+        view={view}
+      >
+        <div ref={calendarBoundaryRef} className={cn("flex h-full flex-col", className)}>
+          <MonthViewGrid
+            currentDate={currentDate}
+            events={events}
+            onEventClick={(e) => onEventClick?.(e)}
+            onDateChange={(date) => {
+              onDateChange?.(date);
+            }}
+          />
+        </div>
+      </CalendarPopoverBoundaryProvider>
+    );
+  }
 
   return (
     <CalendarPopoverBoundaryProvider
@@ -378,7 +408,7 @@ export function WeekView({
           >
             <div className="flex bg-background">
               {/* Timezone label - rendered outside scroll container */}
-              <div className="text-muted-foreground flex w-16 flex-shrink-0 items-center justify-end pr-2 text-xxs">
+              <div className="text-muted-foreground flex w-16 flex-shrink-0 items-center justify-end pe-2 text-xxs">
                 {new Date()
                   .toLocaleTimeString("en-US", { timeZoneName: "short" })
                   .match(/\s([A-Z]{2,5})$/)?.[1] ?? ""}
@@ -420,7 +450,7 @@ export function WeekView({
           className="flex-1 overflow-auto scrollbar-hide"
         >
           <div
-            className="relative flex"
+            className="relative flex w-full"
             style={{ height: hours.length * hourHeight }}
           >
             <WeekViewTimeAxis hours={hours} hourHeight={hourHeight} />

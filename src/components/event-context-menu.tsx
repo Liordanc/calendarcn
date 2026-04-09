@@ -87,7 +87,7 @@ function MenuItem({
 
 function Shortcut({ children }: { children: React.ReactNode }) {
   return (
-    <span className="ml-auto text-xs text-white/40">{children}</span>
+    <span className="ms-auto text-xs text-white/40">{children}</span>
   );
 }
 
@@ -130,7 +130,7 @@ function SubMenu({
       >
         {trigger}
         <svg
-          className="ml-auto size-4 text-white/60"
+          className="ms-auto size-4 text-white/60"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="none"
@@ -143,7 +143,7 @@ function SubMenu({
         </svg>
       </button>
       {open && (
-        <div className="absolute left-full top-0 ml-1 min-w-[180px] rounded-sm border border-[#303030] bg-[#252525] p-1 shadow-lg">
+        <div className="absolute start-full top-0 ms-1 min-w-[180px] rounded-sm border border-[#303030] bg-[#252525] p-1 shadow-lg">
           {children}
         </div>
       )}
@@ -298,7 +298,7 @@ export function EventContextMenu({
       <Separator />
 
       {/* Delete */}
-      <MenuItem className="text-[#E56458] hover:!bg-[#DE5551] hover:!text-white focus:!bg-[#DE5551] focus:!text-white [&:hover>svg]:!text-white [&:focus>svg]:!text-white [&:hover>.ml-auto]:!text-white [&:focus>.ml-auto]:!text-white">
+      <MenuItem className="text-[#E56458] hover:!bg-[#DE5551] hover:!text-white focus:!bg-[#DE5551] focus:!text-white [&:hover>svg]:!text-white [&:focus>svg]:!text-white [&:hover>.ms-auto]:!text-white [&:focus>.ms-auto]:!text-white">
         <Trash2 className="size-3.5 text-[#E56458]" />
         Delete
         <Shortcut>delete</Shortcut>

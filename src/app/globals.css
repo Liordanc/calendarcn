@@ -230,4 +230,41 @@ html.dark,
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
+  .grid-minor {
+    background-image: linear-gradient(color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px);
+    background-size: 100% 20px;
+  }
+
+  .grid-major {
+    background-image: linear-gradient(color-mix(in srgb, var(--border) 80%, transparent) 1px, transparent 1px);
+    background-size: 100% 60px;
+  }
+
+  .grid-pattern {
+    background-image: 
+      linear-gradient(color-mix(in srgb, var(--border) 50%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--border) 50%, transparent) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .pulse-dot {
+    animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .event-block {
+    transition: all 0.2s ease;
+  }
+
+  .event-block:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--foreground) 10%, transparent), 0 2px 4px -1px color-mix(in srgb, var(--foreground) 6%, transparent);
+    z-index: 30;
+  }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 70%, transparent); }
+  70% { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
 }

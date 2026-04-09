@@ -31,6 +31,8 @@ import {
 import { eventColorStyles } from "./calendar-event-item"
 import { EventDetailPanel } from "./event-detail-panel"
 import type { CalendarEvent } from "./week-view-types"
+import { useTranslation } from "@/hooks/use-translation"
+import type { TranslationType } from "@/lib/locales/he"
 
 interface SidebarLeftProps extends React.ComponentProps<typeof Sidebar> {
   events?: CalendarEvent[];
@@ -61,37 +63,29 @@ function formatDuration(start: Date, end: Date): string {
   return `${hours}h ${minutes}min`
 }
 
-function formatTimeRange(event: CalendarEvent): string {
+function formatTimeRange(event: CalendarEvent, t: TranslationType): string {
   if (event.isAllDay) {
-    return "All day"
+    return t.common.allDay;
   }
-  const startPeriod = format(event.start, "a")
-  const endPeriod = format(event.end, "a")
-  const endStr = format(event.end, "h:mm a").replace(":00 ", " ")
-
-  if (startPeriod === endPeriod) {
-    const startStr = format(event.start, "h:mm").replace(":00", "")
-    return `${startStr}\u2013${endStr}`
-  }
-
-  const startStr = format(event.start, "h:mm a").replace(":00 ", " ")
+  const startStr = format(event.start, "HH:mm");
+  const endStr = format(event.end, "HH:mm");
   return `${startStr}\u2013${endStr}`
 }
 
-function formatDateHeader(date: Date): { label: string; isTodayGroup: boolean } {
+function formatDateHeader(date: Date, t: TranslationType): { label: string; isTodayGroup: boolean } {
   if (isToday(date)) {
-    return { label: "Today", isTodayGroup: true }
+    return { label: t.actions.today, isTodayGroup: true }
   }
   if (isTomorrow(date)) {
-    return { label: "Tomorrow", isTodayGroup: false }
+    return { label: "מחר", isTodayGroup: false }
   }
   if (isSameYear(date, new Date())) {
-    return { label: format(date, "EEE MMM d"), isTodayGroup: false }
+    return { label: format(date, "EEEE, d בMMMM"), isTodayGroup: false }
   }
-  return { label: format(date, "EEE MMM d, yyyy"), isTodayGroup: false }
+  return { label: format(date, "EEEE, d בMMMM yyyy"), isTodayGroup: false }
 }
 
-function groupEventsByDate(events: CalendarEvent[]): DateGroup[] {
+function groupEventsByDate(events: CalendarEvent[], t: TranslationType): DateGroup[] {
   const grouped = new Map<string, CalendarEvent[]>()
 
   for (const event of events) {
@@ -107,7 +101,7 @@ function groupEventsByDate(events: CalendarEvent[]): DateGroup[] {
   const groups: DateGroup[] = []
   for (const [key, groupEvents] of grouped) {
     const date = groupEvents[0].start
-    const { label, isTodayGroup } = formatDateHeader(date)
+    const { label, isTodayGroup } = formatDateHeader(date, t)
     const sorted = groupEvents.sort((a, b) => a.start.getTime() - b.start.getTime())
     groups.push({ key, label, isToday: isTodayGroup, events: sorted })
   }
@@ -123,6 +117,7 @@ export function SidebarLeft({
   onNextWeek,
   ...props
 }: SidebarLeftProps) {
+  const { t } = useTranslation()
   const { toggleSidebar } = useSidebar()
   const [searchQuery, setSearchQuery] = React.useState("")
   const [debouncedQuery, setDebouncedQuery] = React.useState("")
@@ -165,7 +160,7 @@ export function SidebarLeft({
   }, [events, debouncedQuery])
 
   const { pastGroups, todayGroup, futureGroups } = React.useMemo(() => {
-    const allGroups = groupEventsByDate(searchResults)
+    const allGroups = groupEventsByDate(searchResults, t)
     const now = new Date()
     const todayStart = startOfDay(now)
 
@@ -187,7 +182,7 @@ export function SidebarLeft({
     }
 
     return { pastGroups: past, todayGroup: today, futureGroups: future }
-  }, [searchResults])
+  }, [searchResults, t])
 
   const hasUpcomingResults = todayGroup !== null || futureGroups.length > 0
 
@@ -201,11 +196,11 @@ export function SidebarLeft({
             <>
               <Button
                 variant="ghost"
-                className="-ml-2 h-7 gap-2 px-2 has-[>svg]:px-2 text-xs text-[#91908F] justify-start"
+                className="-ms-2 h-7 gap-2 px-2 has-[>svg]:px-2 text-xs text-[#91908F] justify-start"
                 onClick={() => setSearchSelectedEvent(null)}
               >
                 <ArrowLeft className="size-4" />
-                Search
+                {t.common.search}
               </Button>
               <div className="flex-1" />
             </>
@@ -218,7 +213,7 @@ export function SidebarLeft({
               <input
                 ref={inputRef}
                 type="text"
-                placeholder="Search events"
+                placeholder={t.common.searchEvents}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="text-foreground placeholder:text-muted-foreground h-7 w-full border-none bg-transparent p-0 text-xs outline-none"
@@ -251,7 +246,7 @@ export function SidebarLeft({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom">
-              Close context panel <Kbd className="ml-1">/</Kbd>
+              Close context panel <Kbd className="ms-1">/</Kbd>
             </TooltipContent>
           </Tooltip>
         </div>
@@ -262,59 +257,59 @@ export function SidebarLeft({
         ) : resolvedSearchEvent ? (
           <EventDetailPanel event={resolvedSearchEvent} onEventChange={onEventChange} onPrevWeek={onPrevWeek} onNextWeek={onNextWeek} />
         ) : isLoadingResults ? (
-          <div className="px-4 pl-8 pt-8">
+          <div className="px-4 ps-8 pt-8">
             <p className="text-[#ABABA9] dark:text-[#7C7C7C] text-xs">
-              Searching<AnimatedDots />
+              {t.common.loading}<AnimatedDots />
             </p>
           </div>
         ) : isSearching ? (
           <div className="flex flex-col pb-16">
             {pastGroups.map((group) => (
-              <DateGroupSection key={group.key} group={group} isPast onEventClick={setSearchSelectedEvent} />
+              <DateGroupSection key={group.key} group={group} isPast onEventClick={setSearchSelectedEvent} t={t} />
             ))}
             <div className="px-4 pt-5">
-              <p className="-ml-1 text-[#E8533E] text-xs font-semibold pb-3">Today</p>
+              <p className="-ms-1 text-[#E8533E] text-xs font-semibold pb-3">{t.actions.today}</p>
               {todayGroup && (
                 <div className="flex flex-col">
                   {todayGroup.events.map((event) => (
-                    <SearchResultItem key={event.id} event={event} onClick={setSearchSelectedEvent} />
+                    <SearchResultItem key={event.id} event={event} onClick={setSearchSelectedEvent} t={t} />
                   ))}
                 </div>
               )}
               {!hasUpcomingResults && (
-                <p className="text-[#ABABA9] dark:text-[#7F7F7F] pl-4 pt-1 text-xs">No upcoming results</p>
+                <p className="text-[#ABABA9] dark:text-[#7F7F7F] ps-4 pt-1 text-xs">{t.common.noUpcomingResults}</p>
               )}
             </div>
             {futureGroups.map((group) => (
-              <DateGroupSection key={group.key} group={group} onEventClick={setSearchSelectedEvent} />
+              <DateGroupSection key={group.key} group={group} onEventClick={setSearchSelectedEvent} t={t} />
             ))}
           </div>
         ) : (
           <SidebarGroup className="px-3 pt-6">
             <SidebarGroupLabel className="text-foreground text-xs font-semibold px-0">
-              Useful shortcuts
+              {t.common.usefulShortcuts}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <div className="flex flex-col">
-                <ShortcutRow label="Command menu">
+                <ShortcutRow label={t.common.commandMenu}>
                   <Kbd>⌘</Kbd>
                   <Kbd>K</Kbd>
                 </ShortcutRow>
-                <ShortcutRow label="Menu bar calendar">
+                <ShortcutRow label={t.common.menuBarCalendar}>
                   <Kbd>control</Kbd>
                   <Kbd>⌘</Kbd>
                   <Kbd>K</Kbd>
                 </ShortcutRow>
-                <ShortcutRow label="Toggle sidebar">
+                <ShortcutRow label={t.common.toggleSidebar}>
                   <Kbd>`</Kbd>
                 </ShortcutRow>
-                <ShortcutRow label="Show teammate calendar">
+                <ShortcutRow label={t.common.showTeammateCalendar}>
                   <Kbd>P</Kbd>
                 </ShortcutRow>
-                <ShortcutRow label="Go to date">
+                <ShortcutRow label={t.common.goToDate}>
                   <Kbd>.</Kbd>
                 </ShortcutRow>
-                <ShortcutRow label="All keyboard shortcuts">
+                <ShortcutRow label={t.common.allKeyboardShortcuts}>
                   <Kbd>?</Kbd>
                 </ShortcutRow>
               </div>
@@ -326,15 +321,15 @@ export function SidebarLeft({
   )
 }
 
-function DateGroupSection({ group, isPast = false, onEventClick }: { group: DateGroup; isPast?: boolean; onEventClick?: (event: CalendarEvent) => void }) {
+function DateGroupSection({ group, isPast = false, onEventClick, t }: { group: DateGroup; isPast?: boolean; onEventClick?: (event: CalendarEvent) => void; t?: TranslationType }) {
   return (
     <div className="px-4 pt-5">
-      <p className={`-ml-1 text-xs font-semibold pb-3 ${group.isToday ? "text-[#E8533E]" : "text-foreground"}`}>
+      <p className={`-ms-1 text-xs font-semibold pb-3 ${group.isToday ? "text-[#E8533E]" : "text-foreground"}`}>
         {group.label}
       </p>
       <div className="flex flex-col">
         {group.events.map((event) => (
-          <SearchResultItem key={event.id} event={event} isPast={isPast} onClick={onEventClick} />
+          <SearchResultItem key={event.id} event={event} isPast={isPast} onClick={onEventClick} t={t} />
         ))}
       </div>
     </div>
@@ -385,7 +380,7 @@ function AnimatedDots() {
   const filled = DOT_STEPS[step]
 
   return (
-    <span className="ml-1 inline-flex items-center gap-0.5">
+    <span className="ms-1 inline-flex items-center gap-0.5">
       {[0, 1, 2].map((i) => (
         <span
           key={i}
@@ -397,8 +392,8 @@ function AnimatedDots() {
   )
 }
 
-function SearchResultItem({ event, isPast = false, onClick }: { event: CalendarEvent; isPast?: boolean; onClick?: (event: CalendarEvent) => void }) {
-  const timeRange = formatTimeRange(event)
+function SearchResultItem({ event, isPast = false, onClick, t }: { event: CalendarEvent; isPast?: boolean; onClick?: (event: CalendarEvent) => void; t?: TranslationType }) {
+  const timeRange = t ? formatTimeRange(event, t) : formatTimeRange(event, { common: { allDay: "כל היום" } } as unknown as TranslationType)
   const duration = event.isAllDay ? "" : formatDuration(event.start, event.end)
   const colors = isPast ? SEARCH_RESULT_COLORS.past : SEARCH_RESULT_COLORS.future
 

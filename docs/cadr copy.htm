@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1440, initial-scale=1.0">
+    <title>Workspace Calendar | Day View</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #f3f4f6;
+            --panel-white: #ffffff;
+            --border-gray: #e5e7eb;
+            --accent-cyan: #06B6D4;
+            --dark-bg: #0d1117;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-base);
+            overflow-x: hidden;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+        }
+
+        .grid-pattern {
+            background-image:
+                linear-gradient(rgba(229, 231, 235, 0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(229, 231, 235, 0.5) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        .browser-shadow {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1), 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .inspector-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+        }
+
+        /* Event Block Styles */
+        .event-block {
+            transition: all 0.2s ease;
+        }
+
+        .event-block:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            z-index: 30;
+        }
+
+        .event-cyan {
+            background-color: #ecfeff;
+            border-color: #a5f3fc;
+            border-left-color: #06b6d4;
+            color: #164e63;
+        }
+
+        .event-purple {
+            background-color: #faf5ff;
+            border-color: #e9d5ff;
+            border-left-color: #a855f7;
+            color: #581c87;
+        }
+
+        .event-orange {
+            background-color: #fff7ed;
+            border-color: #fed7aa;
+            border-left-color: #f97316;
+            color: #7c2d12;
+        }
+
+        .pulse-dot {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 6px rgba(6, 182, 212, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(6, 182, 212, 0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="min-h-screen flex flex-col items-center py-8 px-6">
+
+        <!-- Browser Frame Start -->
+        <div
+            class="w-full max-w-[1400px] bg-white border border-[#e5e7eb] rounded-xl overflow-hidden browser-shadow flex flex-col h-[850px]">
+
+            <!-- Tab Bar -->
+            <div class="h-10 bg-[#f3f4f6] flex items-center px-4 gap-4 border-b border-[#e5e7eb] shrink-0">
+                <div class="flex gap-2 mr-2">
+                    <div class="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
+                    <div class="w-3 h-3 rounded-full bg-[#febc2e]"></div>
+                    <div class="w-3 h-3 rounded-full bg-[#28c840]"></div>
+                </div>
+                <div class="flex gap-1 items-end">
+                    <div
+                        class="bg-white border-x border-t border-[#e5e7eb] px-4 py-1.5 rounded-t-lg flex items-center gap-2 text-[13px] font-medium text-gray-700 shadow-sm">
+                        <iconify-icon icon="lucide:calendar-days" class="text-cyan-600"></iconify-icon>
+                        Calendar.io
+                        <iconify-icon icon="lucide:x"
+                            class="text-gray-400 text-[10px] ml-2 hover:text-gray-700 cursor-pointer"></iconify-icon>
+                    </div>
+                    <div
+                        class="px-4 py-1.5 flex items-center gap-2 text-[13px] text-gray-500 hover:bg-gray-200 transition-colors rounded-t-lg cursor-pointer">
+                        <iconify-icon icon="lucide:layout-dashboard" class="text-gray-400"></iconify-icon>
+                        Board
+                    </div>
+                    <div class="p-1.5 text-gray-400 hover:text-gray-600 cursor-pointer">
+                        <iconify-icon icon="lucide:plus" class="text-lg"></iconify-icon>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Bar Row -->
+            <div class="h-11 border-b border-[#e5e7eb] flex items-center px-4 gap-4 bg-white shrink-0">
+                <div class="flex gap-4 text-gray-400">
+                    <iconify-icon icon="lucide:chevron-left"
+                        class="text-xl hover:text-gray-600 cursor-pointer"></iconify-icon>
+                    <iconify-icon icon="lucide:chevron-right"
+                        class="text-xl cursor-not-allowed opacity-50"></iconify-icon>
+                    <iconify-icon icon="lucide:rotate-cw"
+                        class="text-lg cursor-pointer hover:text-cyan-500 transition-colors"></iconify-icon>
+                </div>
+                <div class="flex-1 h-7 bg-[#f3f4f6] rounded border border-[#e5e7eb] flex items-center px-3 gap-2">
+                    <iconify-icon icon="lucide:lock" class="text-xs text-green-600"></iconify-icon>
+                    <span class="mono text-[11px] text-gray-500 select-all">https://workspace.io/v2/calendar/day</span>
+                </div>
+                <div class="flex gap-2">
+                    <div class="w-7 h-7 bg-cyan-50 rounded flex items-center justify-center border border-cyan-100 cursor-pointer hover:bg-cyan-100 transition-colors"
+                        title="Extensions">
+                        <iconify-icon icon="lucide:puzzle" class="text-cyan-500 text-sm"></iconify-icon>
+                    </div>
+                    <div class="w-7 h-7 rounded flex items-center justify-center hover:bg-gray-100 cursor-pointer">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=e5e7eb"
+                            alt="User" class="w-5 h-5 rounded-full">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main App Content Shell -->
+            <div class="flex-1 flex overflow-hidden bg-[#f9fafb]">
+
+                <!-- Left Sidebar Explorer -->
+                <aside class="w-64 border-r border-[#e5e7eb] bg-white flex flex-col shrink-0 overflow-y-auto">
+                    <div
+                        class="h-10 border-b border-[#e5e7eb] px-4 flex items-center justify-between sticky top-0 bg-white z-10">
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-tight">Navigator</span>
+                        <iconify-icon icon="lucide:menu"
+                            class="text-gray-400 text-sm cursor-pointer hover:text-gray-700"></iconify-icon>
+                    </div>
+
+                    <!-- Mini Calendar -->
+                    <div class="p-4 border-b border-[#e5e7eb]">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[13px] font-semibold text-gray-800">October 2023</span>
+                            <div class="flex gap-1 text-gray-400">
+                                <iconify-icon icon="lucide:chevron-left"
+                                    class="cursor-pointer hover:text-gray-700"></iconify-icon>
+                                <iconify-icon icon="lucide:chevron-right"
+                                    class="cursor-pointer hover:text-gray-700"></iconify-icon>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1 text-center mb-1">
+                            <span class="mono text-[9px] text-gray-400">SU</span>
+                            <span class="mono text-[9px] text-gray-400">MO</span>
+                            <span class="mono text-[9px] text-gray-400">TU</span>
+                            <span class="mono text-[9px] text-gray-400">WE</span>
+                            <span class="mono text-[9px] text-gray-400">TH</span>
+                            <span class="mono text-[9px] text-gray-400">FR</span>
+                            <span class="mono text-[9px] text-gray-400">SA</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-y-1 text-center text-[12px] mono">
+                            <span class="py-1 text-gray-300">1</span><span class="py-1 text-gray-300">2</span><span
+                                class="py-1 text-gray-300">3</span><span class="py-1 text-gray-300">4</span><span
+                                class="py-1 text-gray-300">5</span><span class="py-1 text-gray-300">6</span><span
+                                class="py-1 text-gray-300">7</span>
+                            <a href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-08"
+                                id="mini-cal-8" class="py-1 hover:text-cyan-500 hover:font-bold transition-all">8</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-09"
+                                id="mini-cal-9" class="py-1 hover:text-cyan-500 hover:font-bold transition-all">9</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-10"
+                                id="mini-cal-10"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">10</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-11"
+                                id="mini-cal-11"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">11</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-12"
+                                id="mini-cal-12"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">12</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-13"
+                                id="mini-cal-13"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">13</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-14"
+                                id="mini-cal-14" class="py-1 hover:text-cyan-500 hover:font-bold transition-all">14</a>
+                            <a href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-15"
+                                id="mini-cal-15"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">15</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-16"
+                                id="mini-cal-16"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">16</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-17"
+                                id="mini-cal-17"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">17</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-18"
+                                id="mini-cal-18"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">18</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-19"
+                                id="mini-cal-19"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">19</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-20"
+                                id="mini-cal-20"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">20</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-21"
+                                id="mini-cal-21" class="py-1 hover:text-cyan-500 hover:font-bold transition-all">21</a>
+                            <a href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-22"
+                                id="mini-cal-22"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">22</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-23"
+                                id="mini-cal-23"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">23</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-24"
+                                id="mini-cal-24"
+                                class="py-1 bg-cyan-500 text-white rounded-full font-bold flex items-center justify-center">24</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-25"
+                                id="mini-cal-25"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">25</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-26"
+                                id="mini-cal-26"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">26</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-27"
+                                id="mini-cal-27"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">27</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-28"
+                                id="mini-cal-28" class="py-1 hover:text-cyan-500 hover:font-bold transition-all">28</a>
+                            <a href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-29"
+                                id="mini-cal-29"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">29</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-30"
+                                id="mini-cal-30"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">30</a><a
+                                href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-31"
+                                id="mini-cal-31"
+                                class="py-1 hover:text-cyan-500 hover:font-bold transition-all">31</a><span
+                                class="py-1 text-gray-300">1</span><span class="py-1 text-gray-300">2</span><span
+                                class="py-1 text-gray-300">3</span><span class="py-1 text-gray-300">4</span>
+                        </div>
+                    </div>
+
+                    <!-- Daily Agenda List -->
+                    <div class="p-2 flex-1">
+                        <div class="flex items-center justify-between px-2 py-1 mt-2 mb-2">
+                            <span class="inspector-label">Agenda &bull; Oct 24</span>
+                            <iconify-icon icon="lucide:list" class="text-gray-400 text-xs"></iconify-icon>
+                        </div>
+                        <div
+                            class="space-y-1 relative before:absolute before:inset-y-2 before:left-[17px] before:w-px before:bg-gray-200">
+
+                            <a href="#" id="agenda-item-product-sync"
+                                class="block flex items-start gap-3 px-2 py-2 hover:bg-gray-50 rounded cursor-pointer group relative">
+                                <div
+                                    class="w-2.5 h-2.5 rounded-full bg-cyan-500 border-2 border-white relative z-10 mt-1 shrink-0">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div
+                                        class="text-[12px] font-medium text-gray-700 truncate group-hover:text-gray-900">
+                                        Product Sync</div>
+                                    <div class="text-[10px] mono text-gray-400 mt-0.5">10:00 - 11:00</div>
+                                </div>
+                            </a>
+
+                            <a href="#" id="agenda-item-dentist"
+                                class="block flex items-start gap-3 px-2 py-2 hover:bg-gray-50 rounded cursor-pointer group relative">
+                                <div
+                                    class="w-2.5 h-2.5 rounded-full bg-purple-500 border-2 border-white relative z-10 mt-1 shrink-0">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div
+                                        class="text-[12px] font-medium text-gray-700 truncate group-hover:text-gray-900">
+                                        Dentist Appt</div>
+                                    <div class="text-[10px] mono text-gray-400 mt-0.5">13:00 - 14:00</div>
+                                </div>
+                            </a>
+
+                            <a href="#" id="agenda-item-frontend"
+                                class="block flex items-start gap-3 px-2 py-2 bg-cyan-50/50 rounded cursor-pointer group relative border border-cyan-100">
+                                <div
+                                    class="w-2.5 h-2.5 rounded-full bg-cyan-500 border-2 border-white relative z-10 mt-1 shrink-0">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-[12px] font-bold text-cyan-900 truncate">Frontend Architecture
+                                    </div>
+                                    <div class="text-[10px] mono text-cyan-600 mt-0.5">14:00 - 15:30</div>
+                                </div>
+                            </a>
+
+                            <a href="#" id="agenda-item-design"
+                                class="block flex items-start gap-3 px-2 py-2 hover:bg-gray-50 rounded cursor-pointer group relative">
+                                <div
+                                    class="w-2.5 h-2.5 rounded-full bg-orange-500 border-2 border-white relative z-10 mt-1 shrink-0">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div
+                                        class="text-[12px] font-medium text-gray-700 truncate group-hover:text-gray-900">
+                                        Design Review</div>
+                                    <div class="text-[10px] mono text-gray-400 mt-0.5">15:00 - 16:00</div>
+                                </div>
+                            </a>
+
+                            <a href="#" id="agenda-item-alex"
+                                class="block flex items-start gap-3 px-2 py-2 hover:bg-gray-50 rounded cursor-pointer group relative">
+                                <div
+                                    class="w-2.5 h-2.5 rounded-full bg-cyan-500 border-2 border-white relative z-10 mt-1 shrink-0">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div
+                                        class="text-[12px] font-medium text-gray-700 truncate group-hover:text-gray-900">
+                                        1:1 with Alex</div>
+                                    <div class="text-[10px] mono text-gray-400 mt-0.5">16:30 - 17:00</div>
+                                </div>
+                            </a>
+
+                        </div>
+                    </div>
+
+                    <!-- Left Sidebar Footer -->
+                    <div class="p-4 border-t border-[#e5e7eb] bg-[#f9fafb] mt-auto">
+                        <button
+                            class="w-full py-1.5 bg-white border border-gray-200 rounded text-[12px] font-medium text-gray-600 hover:border-cyan-300 hover:text-cyan-700 transition-colors flex items-center justify-center gap-2 shadow-sm">
+                            <iconify-icon icon="lucide:calendar-plus" class="text-cyan-500"></iconify-icon>
+                            Add Calendar
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Center Stage Grid (Day View) -->
+                <main class="flex-1 flex flex-col min-w-0 bg-white relative">
+
+                    <!-- Center Toolbar -->
+                    <header
+                        class="h-14 border-b border-[#e5e7eb] flex items-center justify-between px-6 shrink-0 bg-white/95 backdrop-blur z-30 sticky top-0">
+                        <div class="flex items-center gap-4">
+                            <button
+                                class="px-3 py-1.5 border border-gray-200 rounded text-[13px] font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
+                                Today
+                            </button>
+                            <div class="flex gap-1">
+                                <a href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-23"
+                                    id="toolbar-prev-day"
+                                    class="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 transition-colors">
+                                    <iconify-icon icon="lucide:chevron-left"></iconify-icon>
+                                </a>
+                                <a href="https://p.superdesign.dev/draft/897c47f3-243c-4ee8-bc89-869b03f847b9?date=2023-10-25"
+                                    id="toolbar-next-day"
+                                    class="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 transition-colors">
+                                    <iconify-icon icon="lucide:chevron-right"></iconify-icon>
+                                </a>
+                            </div>
+                            <h2 class="text-xl font-semibold text-gray-800 tracking-tight">
+                                Tuesday, October 24, 2023
+                            </h2>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="flex bg-gray-100 p-0.5 rounded border border-gray-200">
+                                <button
+                                    class="px-3 py-1 text-[12px] font-medium rounded bg-white text-gray-900 shadow-sm border border-gray-200 cursor-default">
+                                    Day
+                                </button>
+                                <a href="https://p.superdesign.dev/draft/f6545b1c-b6ab-4e0a-a672-658d56ccfafe"
+                                    id="view-week-btn"
+                                    class="px-3 py-1 text-[12px] font-medium rounded text-gray-500 hover:text-gray-900 transition-colors">
+                                    Week
+                                </a>
+                                <a href="https://p.superdesign.dev/draft/6d6ade43-4508-42fd-9414-60a5a76328a7"
+                                    id="view-month-btn"
+                                    class="px-3 py-1 text-[12px] font-medium rounded text-gray-500 hover:text-gray-900 transition-colors">
+                                    Month
+                                </a>
+                            </div>
+                            <div class="w-px h-6 bg-gray-200"></div>
+                            <button
+                                class="w-8 h-8 flex items-center justify-center rounded bg-cyan-500 text-white hover:bg-cyan-600 transition-colors shadow-sm">
+                                <iconify-icon icon="lucide:plus"></iconify-icon>
+                            </button>
+                        </div>
+                    </header>
+
+                    <!-- Scrollable Day Grid -->
+                    <div class="flex-1 overflow-y-auto relative" id="day-scroll-container">
+                        <div class="flex h-[1320px]"> <!-- 16 hours * 80px + 40px padding -->
+
+                            <!-- Time Ruler Column -->
+                            <div class="w-16 shrink-0 border-r border-[#e5e7eb] bg-white relative z-20">
+                                <!-- 6 AM to 10 PM -> 16 hours. Each block is 80px high -->
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">6
+                                        AM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">7
+                                        AM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">8
+                                        AM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">9
+                                        AM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">10
+                                        AM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">11
+                                        AM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">12
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">1
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-500 font-bold bg-white px-1">2
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">3
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">4
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">5
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">6
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">7
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">8
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">9
+                                        PM</span></div>
+                                <div class="h-20 relative"><span
+                                        class="absolute -top-2.5 right-2 text-[10px] mono text-gray-400 bg-white px-1">10
+                                        PM</span></div>
+                            </div>
+
+                            <!-- Grid and Events Column -->
+                            <div class="flex-1 relative grid-pattern">
+                                <!-- Horizontal Grid Lines (1 Hour = 80px) -->
+                                <div class="absolute top-[0px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[80px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[160px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[240px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[320px] w-full h-px bg-[#e5e7eb]/70"></div> <!-- 10 AM -->
+                                <div class="absolute top-[400px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[480px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[560px] w-full h-px bg-[#e5e7eb]/70"></div> <!-- 1 PM -->
+                                <div class="absolute top-[640px] w-full h-px bg-[#e5e7eb]/70"></div> <!-- 2 PM -->
+                                <div class="absolute top-[720px] w-full h-px bg-[#e5e7eb]/70"></div> <!-- 3 PM -->
+                                <div class="absolute top-[800px] w-full h-px bg-[#e5e7eb]/70"></div> <!-- 4 PM -->
+                                <div class="absolute top-[880px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[960px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[1040px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[1120px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[1200px] w-full h-px bg-[#e5e7eb]/70"></div>
+                                <div class="absolute top-[1280px] w-full h-px bg-[#e5e7eb]/70"></div>
+
+                                <!-- Current Time Indicator (2:00 PM = Top: 640px) -->
+                                <div class="absolute top-[640px] left-0 w-full h-px bg-cyan-500 z-40">
+                                    <div
+                                        class="absolute -left-1.5 -top-[3.5px] w-2.5 h-2.5 rounded-full bg-cyan-500 pulse-dot">
+                                    </div>
+                                    <!-- Add Event Button hovering at current time -->
+                                    <button
+                                        class="absolute left-4 -top-3.5 bg-cyan-500 text-white text-[10px] px-2 py-0.5 rounded shadow-md hover:bg-cyan-600 cursor-pointer mono flex items-center gap-1 transition-transform hover:scale-105">
+                                        <iconify-icon icon="lucide:plus" class="text-[10px]"></iconify-icon>
+                                        2:00p
+                                    </button>
+                                </div>
+
+                                <!-- EVENT: Product Sync (10:00 AM - 11:00 AM | Top: 320, H: 80) -->
+                                <div
+                                    class="absolute top-[320px] left-3 right-4 h-[80px] event-block event-cyan border rounded-md border-l-4 p-2.5 overflow-hidden z-10 cursor-pointer">
+                                    <div class="text-[13px] font-bold tracking-tight mb-0.5">Product Sync</div>
+                                    <div class="text-[11px] mono opacity-80 flex items-center gap-1">
+                                        <iconify-icon icon="lucide:clock" class="text-[10px]"></iconify-icon>
+                                        10:00 - 11:00
+                                    </div>
+                                </div>
+
+                                <!-- EVENT: Dentist Appt (1:00 PM - 2:00 PM | Top: 560, H: 80) -->
+                                <div
+                                    class="absolute top-[560px] left-3 right-4 h-[80px] event-block event-purple border rounded-md border-l-4 p-2.5 overflow-hidden z-10 cursor-pointer">
+                                    <div class="text-[13px] font-bold tracking-tight mb-0.5">Dentist Appt</div>
+                                    <div class="text-[11px] mono opacity-80 flex items-center gap-1">
+                                        <iconify-icon icon="lucide:clock" class="text-[10px]"></iconify-icon>
+                                        1:00 - 2:00
+                                    </div>
+                                </div>
+
+                                <!-- EVENT: Frontend Architecture (2:00 PM - 3:30 PM | Top: 640, H: 120) -->
+                                <!-- Overlaps with Design Review, so width is 50% -->
+                                <div
+                                    class="absolute top-[640px] left-3 w-[calc(50%-10px)] h-[120px] event-block event-cyan border rounded-md border-l-4 p-2.5 overflow-hidden z-20 cursor-pointer ring-2 ring-cyan-500 ring-offset-1 shadow-md bg-cyan-100/80 backdrop-blur-sm">
+                                    <div class="flex justify-between items-start">
+                                        <div class="text-[13px] font-bold tracking-tight mb-0.5">Frontend Architecture
+                                        </div>
+                                        <iconify-icon icon="lucide:users"
+                                            class="text-cyan-600 opacity-60 text-sm"></iconify-icon>
+                                    </div>
+                                    <div class="text-[11px] mono opacity-80 flex items-center gap-1 mb-2">
+                                        <iconify-icon icon="lucide:clock" class="text-[10px]"></iconify-icon>
+                                        2:00 - 3:30
+                                    </div>
+                                    <div class="text-[11px] font-sans opacity-80 leading-tight line-clamp-2">
+                                        Review proposed state management changes...
+                                    </div>
+                                </div>
+
+                                <!-- EVENT: Design Review (3:00 PM - 4:00 PM | Top: 720, H: 80) -->
+                                <!-- Placed on right half -->
+                                <div
+                                    class="absolute top-[720px] left-[calc(50%+4px)] right-4 h-[80px] event-block event-orange border rounded-md border-l-4 p-2.5 overflow-hidden z-10 cursor-pointer">
+                                    <div class="text-[13px] font-bold tracking-tight mb-0.5">Design Review</div>
+                                    <div class="text-[11px] mono opacity-80 flex items-center gap-1">
+                                        <iconify-icon icon="lucide:clock" class="text-[10px]"></iconify-icon>
+                                        3:00 - 4:00
+                                    </div>
+                                </div>
+
+                                <!-- EVENT: 1:1 with Alex (4:30 PM - 5:00 PM | Top: 840, H: 40) -->
+                                <div
+                                    class="absolute top-[840px] left-3 right-4 h-[40px] event-block event-cyan border rounded-md border-l-4 p-1.5 px-2.5 overflow-hidden z-10 cursor-pointer flex items-center gap-3">
+                                    <div class="text-[12px] font-bold tracking-tight">1:1 with Alex</div>
+                                    <div class="text-[10px] mono opacity-80 flex items-center gap-1">
+                                        <iconify-icon icon="lucide:clock" class="text-[9px]"></iconify-icon>
+                                        4:30 - 5:00
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- Right Sidebar Property Inspector -->
+                <aside
+                    class="w-[320px] border-l border-[#e5e7eb] bg-white flex flex-col shrink-0 overflow-y-auto z-30 shadow-[-4px_0_15px_-3px_rgba(0,0,0,0.05)]">
+                    <div
+                        class="h-10 border-b border-[#e5e7eb] px-4 flex items-center justify-between bg-[#f9fafb] sticky top-0 z-10">
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-tight">Event
+                            Inspector</span>
+                        <div class="flex gap-2">
+                            <iconify-icon icon="lucide:trash-2"
+                                class="text-gray-400 hover:text-red-500 cursor-pointer text-sm"></iconify-icon>
+                            <iconify-icon icon="lucide:x"
+                                class="text-gray-400 hover:text-gray-700 cursor-pointer text-sm"></iconify-icon>
+                        </div>
+                    </div>
+
+                    <!-- Main Event Title -->
+                    <div class="p-4 border-b border-gray-100 bg-white">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-3 h-3 rounded bg-cyan-500 flex-shrink-0"></div>
+                            <span class="text-[10px] mono text-gray-400">id: evt_098f6bcd</span>
+                        </div>
+                        <input type="text" value="Frontend Architecture"
+                            class="w-full text-lg font-bold text-gray-900 border-b border-transparent hover:border-gray-200 focus:border-cyan-500 focus:outline-none pb-1 bg-transparent transition-colors">
+                    </div>
+
+                    <!-- Date & Time Section -->
+                    <div class="p-4 border-b border-[#e5e7eb]">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[11px] font-bold text-gray-700">Schedule</span>
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <span class="text-[10px] mono text-gray-400 uppercase">All Day</span>
+                                <div class="w-6 h-3.5 bg-gray-200 rounded-full relative">
+                                    <div class="absolute left-0.5 top-0.5 w-2.5 h-2.5 bg-white rounded-full shadow-sm">
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono flex items-center gap-1.5">
+                                    <iconify-icon icon="lucide:calendar" class="text-gray-400"></iconify-icon>
+                                    Date
+                                </label>
+                                <input type="text" value="Oct 24, 2023"
+                                    class="w-full text-[12px] mono border border-gray-200 rounded px-2 py-1.5 focus:outline-cyan-500 focus:border-cyan-500">
+                            </div>
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono flex items-center gap-1.5">
+                                    <iconify-icon icon="lucide:clock" class="text-gray-400"></iconify-icon>
+                                    Time
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <input type="text" value="14:00"
+                                        class="w-full text-[12px] mono border border-gray-200 rounded px-2 py-1.5 focus:outline-cyan-500 text-center">
+                                    <span class="text-gray-300">-</span>
+                                    <input type="text" value="15:30"
+                                        class="w-full text-[12px] mono border border-gray-200 rounded px-2 py-1.5 focus:outline-cyan-500 text-center">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details Section -->
+                    <div class="p-4 border-b border-[#e5e7eb]">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[11px] font-bold text-gray-700">Details</span>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono flex items-center gap-1.5">
+                                    <iconify-icon icon="lucide:video" class="text-gray-400"></iconify-icon>
+                                    Link
+                                </label>
+                                <div class="flex">
+                                    <input type="text" value="meet.google.com/xyz"
+                                        class="w-full text-[12px] mono border border-gray-200 border-r-0 rounded-l px-2 py-1.5 focus:outline-cyan-500 text-cyan-600">
+                                    <button
+                                        class="px-2 border border-gray-200 rounded-r bg-gray-50 hover:bg-gray-100 text-gray-500">
+                                        <iconify-icon icon="lucide:external-link" class="text-xs"></iconify-icon>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-[80px_1fr] items-start gap-2">
+                                <label class="inspector-label mono flex items-center gap-1.5 mt-2">
+                                    <iconify-icon icon="lucide:align-left" class="text-gray-400"></iconify-icon>
+                                    Desc
+                                </label>
+                                <textarea rows="3"
+                                    class="w-full text-[12px] border border-gray-200 rounded px-2 py-1.5 focus:outline-cyan-500 resize-none font-sans">Review proposed state management changes for the new calendar module. Bring your own coffee.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Appearance / Calendar -->
+                    <div class="p-4 border-b border-[#e5e7eb]">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[11px] font-bold text-gray-700">Context</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono">Calendar</label>
+                                <select
+                                    class="w-full text-[12px] border border-gray-200 rounded px-2 py-1.5 bg-white focus:outline-cyan-500">
+                                    <option>Work</option>
+                                    <option>Personal</option>
+                                    <option>Design Syncs</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono">Color</label>
+                                <div class="flex gap-2">
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-cyan-500 ring-2 ring-offset-1 ring-cyan-500"></button>
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-purple-500 border border-gray-200 hover:scale-110 transition-transform"></button>
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-orange-500 border border-gray-200 hover:scale-110 transition-transform"></button>
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-green-500 border border-gray-200 hover:scale-110 transition-transform"></button>
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-gray-500 border border-gray-200 hover:scale-110 transition-transform"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attendees -->
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[11px] font-bold text-gray-700">Attendees (3)</span>
+                            <iconify-icon icon="lucide:user-plus"
+                                class="text-cyan-600 cursor-pointer text-sm"></iconify-icon>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between group">
+                                <div class="flex items-center gap-2">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+                                        class="w-6 h-6 rounded-full bg-gray-100">
+                                    <div>
+                                        <div class="text-[12px] font-medium text-gray-800">You</div>
+                                        <div class="text-[10px] text-gray-400">Organizer</div>
+                                    </div>
+                                </div>
+                                <iconify-icon icon="lucide:check-circle-2"
+                                    class="text-green-500 text-sm"></iconify-icon>
+                            </div>
+                            <div class="flex items-center justify-between group">
+                                <div class="flex items-center gap-2">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah"
+                                        class="w-6 h-6 rounded-full bg-gray-100">
+                                    <div>
+                                        <div class="text-[12px] font-medium text-gray-800">Sarah Jenkins</div>
+                                    </div>
+                                </div>
+                                <iconify-icon icon="lucide:check-circle-2"
+                                    class="text-green-500 text-sm"></iconify-icon>
+                            </div>
+                            <div class="flex items-center justify-between group">
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium text-gray-600">
+                                        MK
+                                    </div>
+                                    <div>
+                                        <div class="text-[12px] font-medium text-gray-800">Mike Kwon</div>
+                                    </div>
+                                </div>
+                                <iconify-icon icon="lucide:help-circle" class="text-orange-400 text-sm"
+                                    title="Pending"></iconify-icon>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div class="mt-auto p-4 border-t border-[#e5e7eb] bg-gray-50">
+                        <button
+                            class="w-full bg-cyan-500 text-white py-2 rounded font-medium text-[13px] hover:bg-cyan-600 transition-colors shadow-sm">
+                            Save Changes
+                        </button>
+                    </div>
+                </aside>
+
+            </div>
+
+            <!-- Footer Status Bar -->
+            <footer
+                class="bg-white border-t border-[#e5e7eb] h-8 flex items-center px-4 justify-between text-[10px] mono text-gray-500 shrink-0">
+                <div class="flex gap-4 items-center">
+                    <div class="flex items-center gap-1.5">
+                        <iconify-icon icon="lucide:git-branch" class="text-cyan-500"></iconify-icon>
+                        <span>v2.1.0-cal</span>
+                    </div>
+                    <div class="w-px h-3 bg-gray-300"></div>
+                    <div class="flex items-center gap-1.5">
+                        <iconify-icon icon="lucide:cloud-snow" class="text-green-500"></iconify-icon>
+                        <span>Synced</span>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-center">
+                    <span class="flex items-center gap-1"><iconify-icon icon="lucide:mouse-pointer-2"></iconify-icon>
+                        Oct 24, 2023</span>
+                    <div class="w-px h-3 bg-gray-300"></div>
+                    <span>Selected: 1</span>
+                    <div class="w-px h-3 bg-gray-300"></div>
+                    <span>Events: 5</span>
+                    <div class="w-px h-3 bg-gray-300"></div>
+                    <span class="text-cyan-600 font-bold flex items-center gap-1 cursor-pointer">
+                        <iconify-icon icon="lucide:settings-2"></iconify-icon>
+                        Layout: Day
+                    </span>
+                </div>
+            </footer>
+
+        </div>
+        <!-- Browser Frame End -->
+
+    </div>
+
+    <script>
+        // Small script to automatically scroll the day grid down slightly 
+        // to make the 2:00 PM current time naturally visible in the viewport.
+        window.addEventListener('DOMContentLoaded', () => {
+            const scrollContainer = document.getElementById('day-scroll-container');
+            if (scrollContainer) {
+                // Scroll to ~11:00 AM (400px down) to center the afternoon view
+                scrollContainer.scrollTop = 400;
+            }
+        });
+    </script>
+</body>
+
+</html>

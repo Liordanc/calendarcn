@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1440, initial-scale=1.0">
+    <title>Workspace Calendar | Browser-Core</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #f3f4f6;
+            --panel-white: #ffffff;
+            --border-gray: #e5e7eb;
+            --accent-cyan: #06B6D4;
+            --dark-bg: #0d1117;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-base);
+            overflow-x: hidden;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+        }
+
+        .grid-pattern {
+            background-image:
+                linear-gradient(rgba(229, 231, 235, 0.4) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(229, 231, 235, 0.4) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        .browser-shadow {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1), 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .inspector-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+        }
+
+        /* Tooltip Animation */
+        .event-chip .tooltip {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(5px);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition-delay: 0.1s;
+        }
+
+        .event-chip:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            transition-delay: 0.3s;
+            /* Slight delay before showing */
+        }
+
+        /* Event Color Classes */
+        .event-cyan {
+            @apply bg-cyan-50 border-cyan-200 text-cyan-800;
+        }
+
+        .event-purple {
+            @apply bg-purple-50 border-purple-200 text-purple-800;
+        }
+
+        .event-orange {
+            @apply bg-orange-50 border-orange-200 text-orange-800;
+        }
+
+        .event-gray {
+            @apply bg-gray-100 border-gray-300 text-gray-700;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="min-h-screen bg-[#f3f4f6] flex flex-col items-center py-8 px-6">
+
+        <!-- Browser Frame Start -->
+        <div
+            class="w-full max-w-[1400px] bg-white border border-[#e5e7eb] rounded-xl overflow-hidden browser-shadow flex flex-col h-[850px]">
+
+            <!-- Tab Bar -->
+            <div class="h-10 bg-[#f3f4f6] flex items-center px-4 gap-4 border-b border-[#e5e7eb] shrink-0">
+                <div class="flex gap-2 mr-2">
+                    <div class="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
+                    <div class="w-3 h-3 rounded-full bg-[#febc2e]"></div>
+                    <div class="w-3 h-3 rounded-full bg-[#28c840]"></div>
+                </div>
+                <div class="flex gap-1 items-end">
+                    <div
+                        class="bg-white border-x border-t border-[#e5e7eb] px-4 py-1.5 rounded-t-lg flex items-center gap-2 text-[13px] font-medium text-gray-700 shadow-sm">
+                        <iconify-icon icon="lucide:calendar-days" class="text-cyan-600"></iconify-icon>
+                        Calendar.io
+                        <iconify-icon icon="lucide:x"
+                            class="text-gray-400 text-[10px] ml-2 hover:text-gray-700 cursor-pointer"></iconify-icon>
+                    </div>
+                    <div
+                        class="px-4 py-1.5 flex items-center gap-2 text-[13px] text-gray-500 hover:bg-gray-200 transition-colors rounded-t-lg cursor-pointer">
+                        <iconify-icon icon="lucide:layout-dashboard" class="text-gray-400"></iconify-icon>
+                        Board
+                    </div>
+                    <div class="p-1.5 text-gray-400 hover:text-gray-600 cursor-pointer">
+                        <iconify-icon icon="lucide:plus" class="text-lg"></iconify-icon>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Bar Row -->
+            <div class="h-11 border-b border-[#e5e7eb] flex items-center px-4 gap-4 bg-white shrink-0">
+                <div class="flex gap-4 text-gray-400">
+                    <iconify-icon icon="lucide:chevron-left"
+                        class="text-xl hover:text-gray-600 cursor-pointer"></iconify-icon>
+                    <iconify-icon icon="lucide:chevron-right"
+                        class="text-xl cursor-not-allowed opacity-50"></iconify-icon>
+                    <iconify-icon icon="lucide:rotate-cw"
+                        class="text-lg cursor-pointer hover:text-cyan-500 transition-colors"></iconify-icon>
+                </div>
+                <div class="flex-1 h-7 bg-[#f3f4f6] rounded border border-[#e5e7eb] flex items-center px-3 gap-2">
+                    <iconify-icon icon="lucide:lock" class="text-xs text-green-600"></iconify-icon>
+                    <span
+                        class="mono text-[11px] text-gray-500 select-all">https://workspace.io/v2/calendar/month</span>
+                </div>
+                <div class="flex gap-2">
+                    <div class="w-7 h-7 bg-cyan-50 rounded flex items-center justify-center border border-cyan-100 cursor-pointer hover:bg-cyan-100 transition-colors"
+                        title="Extensions">
+                        <iconify-icon icon="lucide:puzzle" class="text-cyan-500 text-sm"></iconify-icon>
+                    </div>
+                    <div class="w-7 h-7 rounded flex items-center justify-center hover:bg-gray-100 cursor-pointer">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=e5e7eb"
+                            alt="User" class="w-5 h-5 rounded-full">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main App Content Shell -->
+            <div class="flex-1 flex overflow-hidden bg-[#f9fafb]">
+
+                <!-- Left Sidebar Explorer -->
+                <aside class="w-64 border-r border-[#e5e7eb] bg-white flex flex-col shrink-0 overflow-y-auto">
+                    <div
+                        class="h-10 border-b border-[#e5e7eb] px-4 flex items-center justify-between sticky top-0 bg-white z-10">
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-tight">Navigator</span>
+                        <iconify-icon icon="lucide:menu"
+                            class="text-gray-400 text-sm cursor-pointer hover:text-gray-700"></iconify-icon>
+                    </div>
+
+                    <!-- Mini Calendar -->
+                    <div class="p-4 border-b border-[#e5e7eb]">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[13px] font-semibold text-gray-800">October 2023</span>
+                            <div class="flex gap-1 text-gray-400">
+                                <iconify-icon icon="lucide:chevron-left"
+                                    class="cursor-pointer hover:text-gray-700"></iconify-icon>
+                                <iconify-icon icon="lucide:chevron-right"
+                                    class="cursor-pointer hover:text-gray-700"></iconify-icon>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1 text-center mb-1">
+                            <span class="mono text-[9px] text-gray-400">SU</span>
+                            <span class="mono text-[9px] text-gray-400">MO</span>
+                            <span class="mono text-[9px] text-gray-400">TU</span>
+                            <span class="mono text-[9px] text-gray-400">WE</span>
+                            <span class="mono text-[9px] text-gray-400">TH</span>
+                            <span class="mono text-[9px] text-gray-400">FR</span>
+                            <span class="mono text-[9px] text-gray-400">SA</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-y-1 text-center text-[12px] mono">
+                            <span class="py-1 text-gray-300">1</span><span class="py-1 text-gray-300">2</span><span
+                                class="py-1 text-gray-300">3</span><span class="py-1 text-gray-300">4</span><span
+                                class="py-1 text-gray-300">5</span><span class="py-1 text-gray-300">6</span><span
+                                class="py-1 text-gray-300">7</span>
+                            <span class="py-1">8</span><span class="py-1">9</span><span class="py-1">10</span><span
+                                class="py-1">11</span><span class="py-1">12</span><span class="py-1">13</span><span
+                                class="py-1">14</span>
+                            <span class="py-1">15</span><span class="py-1">16</span><span class="py-1">17</span><span
+                                class="py-1">18</span><span class="py-1">19</span><span class="py-1">20</span><span
+                                class="py-1">21</span>
+                            <span class="py-1">22</span><span class="py-1">23</span><span
+                                class="py-1 bg-cyan-500 text-white rounded-full font-bold">24</span><span
+                                class="py-1">25</span><span class="py-1">26</span><span class="py-1">27</span><span
+                                class="py-1">28</span>
+                            <span class="py-1">29</span><span class="py-1">30</span><span class="py-1">31</span><span
+                                class="py-1 text-gray-300">1</span><span class="py-1 text-gray-300">2</span><span
+                                class="py-1 text-gray-300">3</span><span class="py-1 text-gray-300">4</span>
+                        </div>
+                    </div>
+
+                    <!-- Calendar Lists -->
+                    <div class="p-2 flex-1">
+                        <div class="flex items-center justify-between px-2 py-1 mt-2 mb-1">
+                            <span class="inspector-label">My Calendars</span>
+                            <iconify-icon icon="lucide:plus"
+                                class="text-gray-400 text-xs cursor-pointer hover:text-gray-700"></iconify-icon>
+                        </div>
+                        <div class="space-y-0.5">
+                            <label
+                                class="flex items-center gap-2 px-2 py-1.5 hover:bg-gray-50 rounded cursor-pointer group">
+                                <input type="checkbox" checked
+                                    class="accent-cyan-500 w-3.5 h-3.5 rounded-sm border-gray-300">
+                                <span class="text-[13px] text-gray-700 group-hover:text-gray-900">Work</span>
+                                <span class="ml-auto mono text-[10px] text-gray-400">4</span>
+                            </label>
+                            <label
+                                class="flex items-center gap-2 px-2 py-1.5 hover:bg-gray-50 rounded cursor-pointer group">
+                                <input type="checkbox" checked
+                                    class="accent-purple-500 w-3.5 h-3.5 rounded-sm border-gray-300">
+                                <span class="text-[13px] text-gray-700 group-hover:text-gray-900">Personal</span>
+                                <span class="ml-auto mono text-[10px] text-gray-400">2</span>
+                            </label>
+                            <label
+                                class="flex items-center gap-2 px-2 py-1.5 hover:bg-gray-50 rounded cursor-pointer group">
+                                <input type="checkbox" checked
+                                    class="accent-orange-500 w-3.5 h-3.5 rounded-sm border-gray-300">
+                                <span class="text-[13px] text-gray-700 group-hover:text-gray-900">Design Syncs</span>
+                                <span class="ml-auto mono text-[10px] text-gray-400">1</span>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between px-2 py-1 mt-4 mb-1">
+                            <span class="inspector-label">Other</span>
+                            <iconify-icon icon="lucide:chevron-up"
+                                class="text-gray-400 text-xs cursor-pointer"></iconify-icon>
+                        </div>
+                        <div class="space-y-0.5">
+                            <label
+                                class="flex items-center gap-2 px-2 py-1.5 hover:bg-gray-50 rounded cursor-pointer group">
+                                <input type="checkbox" class="accent-gray-500 w-3.5 h-3.5 rounded-sm border-gray-300">
+                                <span class="text-[13px] text-gray-500 group-hover:text-gray-900">Holidays</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Left Sidebar Footer -->
+                    <div class="p-4 border-t border-[#e5e7eb] bg-[#f9fafb] mt-auto">
+                        <button
+                            class="w-full py-1.5 bg-white border border-gray-200 rounded text-[12px] font-medium text-gray-600 hover:border-cyan-300 hover:text-cyan-700 transition-colors flex items-center justify-center gap-2 shadow-sm">
+                            <iconify-icon icon="lucide:calendar-plus" class="text-cyan-500"></iconify-icon>
+                            Add Calendar
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Center Stage Grid (Month View) -->
+                <main class="flex-1 flex flex-col min-w-0 bg-white">
+
+                    <!-- Center Toolbar -->
+                    <header
+                        class="h-14 border-b border-[#e5e7eb] flex items-center justify-between px-6 shrink-0 bg-white/95 backdrop-blur z-20">
+                        <div class="flex items-center gap-4">
+                            <button
+                                class="px-3 py-1.5 border border-gray-200 rounded text-[13px] font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
+                                Today
+                            </button>
+                            <div class="flex gap-1">
+                                <button
+                                    class="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 transition-colors">
+                                    <iconify-icon icon="lucide:chevron-left"></iconify-icon>
+                                </button>
+                                <button
+                                    class="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 transition-colors">
+                                    <iconify-icon icon="lucide:chevron-right"></iconify-icon>
+                                </button>
+                            </div>
+                            <h2 class="text-xl font-semibold text-gray-800 tracking-tight">
+                                October 2023
+                            </h2>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="flex bg-gray-100 p-0.5 rounded border border-gray-200">
+                                <button
+                                    class="px-3 py-1 text-[12px] font-medium rounded text-gray-500 hover:text-gray-900">
+                                    Day
+                                </button>
+                                <button
+                                    class="px-3 py-1 text-[12px] font-medium rounded text-gray-500 hover:text-gray-900">
+                                    Week
+                                </button>
+                                <button
+                                    class="px-3 py-1 text-[12px] font-medium rounded bg-white text-gray-900 shadow-sm border border-gray-200">
+                                    Month
+                                </button>
+                            </div>
+                            <div class="w-px h-6 bg-gray-200"></div>
+                            <button
+                                class="w-8 h-8 flex items-center justify-center rounded bg-cyan-500 text-white hover:bg-cyan-600 transition-colors shadow-sm">
+                                <iconify-icon icon="lucide:plus"></iconify-icon>
+                            </button>
+                        </div>
+                    </header>
+
+                    <!-- Calendar Grid Area -->
+                    <div class="flex-1 flex flex-col overflow-hidden grid-pattern">
+                        <!-- Days Header -->
+                        <div class="grid grid-cols-7 border-b border-gray-200 bg-gray-50/80 shrink-0">
+                            <div
+                                class="py-2 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider mono border-r border-gray-200">
+                                Sun</div>
+                            <div
+                                class="py-2 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider mono border-r border-gray-200">
+                                Mon</div>
+                            <div
+                                class="py-2 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider mono border-r border-gray-200">
+                                Tue</div>
+                            <div
+                                class="py-2 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider mono border-r border-gray-200">
+                                Wed</div>
+                            <div
+                                class="py-2 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider mono border-r border-gray-200">
+                                Thu</div>
+                            <div
+                                class="py-2 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider mono border-r border-gray-200">
+                                Fri</div>
+                            <div
+                                class="py-2 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider mono">
+                                Sat</div>
+                        </div>
+
+                        <!-- Grid Body (5 Rows) -->
+                        <div class="flex-1 grid grid-cols-7 grid-rows-5 overflow-y-auto">
+
+                            <!-- Row 1 -->
+                            <div class="border-r border-b border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">1</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-b border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">2</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-b border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">3</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-b border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">4</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-b border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">5</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-b border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">6</span>
+                                </div>
+                            </div>
+                            <div class="border-b border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">7</span>
+                                </div>
+                            </div>
+
+                            <!-- Row 2 -->
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">8</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">9</span>
+                                </div>
+                                <!-- Event Chip -->
+                                <div
+                                    class="event-chip event-cyan border rounded px-1.5 py-0.5 text-[11px] flex items-center gap-1 mb-1 cursor-pointer relative">
+                                    <span class="mono opacity-70 text-[9px]">10a</span>
+                                    <span class="truncate font-medium">Product Sync</span>
+                                    <!-- Tooltip -->
+                                    <div
+                                        class="tooltip absolute top-full left-0 mt-1 w-56 bg-[#111827] border border-gray-700 rounded shadow-xl z-50 p-3 pointer-events-none">
+                                        <div class="flex items-center gap-2 border-b border-gray-700 pb-2 mb-2">
+                                            <div class="w-2 h-2 rounded-full bg-cyan-400"></div>
+                                            <span class="text-white font-medium text-[12px]">Product Sync</span>
+                                        </div>
+                                        <div class="space-y-1 mono text-[10px]">
+                                            <div><span class="text-pink-400">time:</span> <span
+                                                    class="text-cyan-400">10:00 - 11:00</span>;</div>
+                                            <div><span class="text-pink-400">calendar:</span> <span
+                                                    class="text-cyan-400">Work</span>;</div>
+                                            <div><span class="text-pink-400">display:</span> <span
+                                                    class="text-cyan-400">block</span>;</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">10</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">11</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">12</span>
+                                </div>
+                                <!-- Event Chip -->
+                                <div
+                                    class="event-chip event-purple border rounded px-1.5 py-0.5 text-[11px] flex items-center gap-1 mb-1 cursor-pointer relative">
+                                    <span class="mono opacity-70 text-[9px]">1p</span>
+                                    <span class="truncate font-medium">Dentist Appt</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">13</span>
+                                </div>
+                            </div>
+                            <div class="border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">14</span>
+                                </div>
+                            </div>
+
+                            <!-- Row 3 -->
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">15</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">16</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">17</span>
+                                </div>
+                                <!-- Event Chip -->
+                                <div
+                                    class="event-chip event-orange border rounded px-1.5 py-0.5 text-[11px] flex items-center gap-1 mb-1 cursor-pointer relative">
+                                    <span class="mono opacity-70 text-[9px]">3p</span>
+                                    <span class="truncate font-medium">Design Review</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">18</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">19</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">20</span>
+                                </div>
+                            </div>
+                            <div class="border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">21</span>
+                                </div>
+                            </div>
+
+                            <!-- Row 4 (Current Week) -->
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">22</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">23</span>
+                                </div>
+                            </div>
+                            <!-- Current Day Cell -->
+                            <div class="border-r border-b border-gray-200 p-1 min-h-[100px] bg-cyan-50/30 relative">
+                                <!-- Selected border overlay -->
+                                <div class="absolute inset-0 border-2 border-cyan-500 rounded pointer-events-none z-10">
+                                </div>
+
+                                <div class="text-right mb-1">
+                                    <span
+                                        class="mono text-[11px] text-white bg-cyan-500 rounded-full w-6 h-6 inline-flex items-center justify-center shadow-sm">24</span>
+                                </div>
+
+                                <!-- Selected Event (being inspected) -->
+                                <div
+                                    class="event-chip bg-cyan-500 text-white border border-cyan-600 rounded px-1.5 py-0.5 text-[11px] flex items-center gap-1 mb-1 cursor-pointer shadow-md relative z-20">
+                                    <span class="mono opacity-80 text-[9px]">2p</span>
+                                    <span class="truncate font-medium">Frontend Architecture</span>
+                                </div>
+
+                                <div
+                                    class="event-chip event-cyan border rounded px-1.5 py-0.5 text-[11px] flex items-center gap-1 mb-1 cursor-pointer relative z-20">
+                                    <span class="mono opacity-70 text-[9px]">4:30p</span>
+                                    <span class="truncate font-medium">1:1 with Alex</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">25</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">26</span>
+                                </div>
+                                <!-- Event Chip -->
+                                <div
+                                    class="event-chip event-purple border rounded px-1.5 py-0.5 text-[11px] flex items-center gap-1 mb-1 cursor-pointer relative">
+                                    <span class="mono opacity-70 text-[9px]">All Day</span>
+                                    <span class="truncate font-medium">Conference</span>
+                                </div>
+                            </div>
+                            <div
+                                class="border-r border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">27</span>
+                                </div>
+                                <!-- Event Chip -->
+                                <div
+                                    class="event-chip event-purple border rounded px-1.5 py-0.5 text-[11px] flex items-center gap-1 mb-1 cursor-pointer relative">
+                                    <span class="mono opacity-70 text-[9px]">All Day</span>
+                                    <span class="truncate font-medium">Conference</span>
+                                </div>
+                            </div>
+                            <div class="border-b border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">28</span>
+                                </div>
+                            </div>
+
+                            <!-- Row 5 -->
+                            <div class="border-r border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">29</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">30</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-gray-200 p-1 min-h-[100px] hover:bg-gray-50 transition-colors">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-700 p-1">31</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">1</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">2</span>
+                                </div>
+                            </div>
+                            <div class="border-r border-gray-200 p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">3</span>
+                                </div>
+                            </div>
+                            <div class="p-1 min-h-[100px] bg-gray-50/50">
+                                <div class="text-right mb-1"><span class="mono text-[11px] text-gray-400 p-1">4</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </main>
+
+                <!-- Right Sidebar Property Inspector -->
+                <aside
+                    class="w-[320px] border-l border-[#e5e7eb] bg-white flex flex-col shrink-0 overflow-y-auto z-30 shadow-[-4px_0_15px_-3px_rgba(0,0,0,0.05)]">
+                    <div
+                        class="h-10 border-b border-[#e5e7eb] px-4 flex items-center justify-between bg-[#f9fafb] sticky top-0 z-10">
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-tight">Event
+                            Inspector</span>
+                        <div class="flex gap-2">
+                            <iconify-icon icon="lucide:trash-2"
+                                class="text-gray-400 hover:text-red-500 cursor-pointer text-sm"></iconify-icon>
+                            <iconify-icon icon="lucide:x"
+                                class="text-gray-400 hover:text-gray-700 cursor-pointer text-sm"></iconify-icon>
+                        </div>
+                    </div>
+
+                    <!-- Main Event Title -->
+                    <div class="p-4 border-b border-gray-100 bg-white">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-3 h-3 rounded bg-cyan-500 flex-shrink-0"></div>
+                            <span class="text-[10px] mono text-gray-400">id: evt_098f6bcd</span>
+                        </div>
+                        <input type="text" value="Frontend Architecture"
+                            class="w-full text-lg font-bold text-gray-900 border-b border-transparent hover:border-gray-200 focus:border-cyan-500 focus:outline-none pb-1 bg-transparent transition-colors">
+                    </div>
+
+                    <!-- Date & Time Section -->
+                    <div class="p-4 border-b border-[#e5e7eb]">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[11px] font-bold text-gray-700">Schedule</span>
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <span class="text-[10px] mono text-gray-400 uppercase">All Day</span>
+                                <div class="w-6 h-3.5 bg-gray-200 rounded-full relative">
+                                    <div class="absolute left-0.5 top-0.5 w-2.5 h-2.5 bg-white rounded-full shadow-sm">
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono flex items-center gap-1.5">
+                                    <iconify-icon icon="lucide:calendar" class="text-gray-400"></iconify-icon>
+                                    Date
+                                </label>
+                                <input type="text" value="Oct 24, 2023"
+                                    class="w-full text-[12px] mono border border-gray-200 rounded px-2 py-1.5 focus:outline-cyan-500 focus:border-cyan-500">
+                            </div>
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono flex items-center gap-1.5">
+                                    <iconify-icon icon="lucide:clock" class="text-gray-400"></iconify-icon>
+                                    Time
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <input type="text" value="14:00"
+                                        class="w-full text-[12px] mono border border-gray-200 rounded px-2 py-1.5 focus:outline-cyan-500 text-center">
+                                    <span class="text-gray-300">-</span>
+                                    <input type="text" value="15:30"
+                                        class="w-full text-[12px] mono border border-gray-200 rounded px-2 py-1.5 focus:outline-cyan-500 text-center">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details Section -->
+                    <div class="p-4 border-b border-[#e5e7eb]">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[11px] font-bold text-gray-700">Details</span>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono flex items-center gap-1.5">
+                                    <iconify-icon icon="lucide:video" class="text-gray-400"></iconify-icon>
+                                    Link
+                                </label>
+                                <div class="flex">
+                                    <input type="text" value="meet.google.com/xyz"
+                                        class="w-full text-[12px] mono border border-gray-200 border-r-0 rounded-l px-2 py-1.5 focus:outline-cyan-500 text-cyan-600">
+                                    <button
+                                        class="px-2 border border-gray-200 rounded-r bg-gray-50 hover:bg-gray-100 text-gray-500">
+                                        <iconify-icon icon="lucide:external-link" class="text-xs"></iconify-icon>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-[80px_1fr] items-start gap-2">
+                                <label class="inspector-label mono flex items-center gap-1.5 mt-2">
+                                    <iconify-icon icon="lucide:align-left" class="text-gray-400"></iconify-icon>
+                                    Desc
+                                </label>
+                                <textarea rows="3"
+                                    class="w-full text-[12px] border border-gray-200 rounded px-2 py-1.5 focus:outline-cyan-500 resize-none font-sans">Review proposed state management changes for the new calendar module. Bring your own coffee.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Appearance / Calendar -->
+                    <div class="p-4 border-b border-[#e5e7eb]">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[11px] font-bold text-gray-700">Context</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono">Calendar</label>
+                                <select
+                                    class="w-full text-[12px] border border-gray-200 rounded px-2 py-1.5 bg-white focus:outline-cyan-500">
+                                    <option>Work</option>
+                                    <option>Personal</option>
+                                    <option>Design Syncs</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-[80px_1fr] items-center gap-2">
+                                <label class="inspector-label mono">Color</label>
+                                <div class="flex gap-2">
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-cyan-500 ring-2 ring-offset-1 ring-cyan-500"></button>
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-purple-500 border border-gray-200 hover:scale-110 transition-transform"></button>
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-orange-500 border border-gray-200 hover:scale-110 transition-transform"></button>
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-green-500 border border-gray-200 hover:scale-110 transition-transform"></button>
+                                    <button
+                                        class="w-5 h-5 rounded-sm bg-gray-500 border border-gray-200 hover:scale-110 transition-transform"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attendees -->
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[11px] font-bold text-gray-700">Attendees (3)</span>
+                            <iconify-icon icon="lucide:user-plus"
+                                class="text-cyan-600 cursor-pointer text-sm"></iconify-icon>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between group">
+                                <div class="flex items-center gap-2">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+                                        class="w-6 h-6 rounded-full bg-gray-100">
+                                    <div>
+                                        <div class="text-[12px] font-medium text-gray-800">You</div>
+                                        <div class="text-[10px] text-gray-400">Organizer</div>
+                                    </div>
+                                </div>
+                                <iconify-icon icon="lucide:check-circle-2"
+                                    class="text-green-500 text-sm"></iconify-icon>
+                            </div>
+                            <div class="flex items-center justify-between group">
+                                <div class="flex items-center gap-2">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah"
+                                        class="w-6 h-6 rounded-full bg-gray-100">
+                                    <div>
+                                        <div class="text-[12px] font-medium text-gray-800">Sarah Jenkins</div>
+                                    </div>
+                                </div>
+                                <iconify-icon icon="lucide:check-circle-2"
+                                    class="text-green-500 text-sm"></iconify-icon>
+                            </div>
+                            <div class="flex items-center justify-between group">
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium text-gray-600">
+                                        MK
+                                    </div>
+                                    <div>
+                                        <div class="text-[12px] font-medium text-gray-800">Mike Kwon</div>
+                                    </div>
+                                </div>
+                                <iconify-icon icon="lucide:help-circle" class="text-orange-400 text-sm"
+                                    title="Pending"></iconify-icon>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div class="mt-auto p-4 border-t border-[#e5e7eb] bg-gray-50">
+                        <button
+                            class="w-full bg-cyan-500 text-white py-2 rounded font-medium text-[13px] hover:bg-cyan-600 transition-colors shadow-sm">
+                            Save Changes
+                        </button>
+                    </div>
+                </aside>
+
+            </div>
+
+            <!-- Footer Status Bar -->
+            <footer
+                class="bg-white border-t border-[#e5e7eb] h-8 flex items-center px-4 justify-between text-[10px] mono text-gray-500 shrink-0">
+                <div class="flex gap-4 items-center">
+                    <div class="flex items-center gap-1.5">
+                        <iconify-icon icon="lucide:git-branch" class="text-cyan-500"></iconify-icon>
+                        <span>v2.1.0-cal</span>
+                    </div>
+                    <div class="w-px h-3 bg-gray-300"></div>
+                    <div class="flex items-center gap-1.5">
+                        <iconify-icon icon="lucide:cloud-snow" class="text-green-500"></iconify-icon>
+                        <span>Synced</span>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-center">
+                    <span class="flex items-center gap-1"><iconify-icon icon="lucide:mouse-pointer-2"></iconify-icon>
+                        Oct 24, 2023</span>
+                    <div class="w-px h-3 bg-gray-300"></div>
+                    <span>Selected: 1</span>
+                    <div class="w-px h-3 bg-gray-300"></div>
+                    <span>Events: 5</span>
+                    <div class="w-px h-3 bg-gray-300"></div>
+                    <span class="text-cyan-600 font-bold flex items-center gap-1 cursor-pointer">
+                        <iconify-icon icon="lucide:settings-2"></iconify-icon>
+                        Layout: Month
+                    </span>
+                </div>
+            </footer>
+
+        </div>
+        <!-- Browser Frame End -->
+
+    </div>
+</body>
+
+</html>

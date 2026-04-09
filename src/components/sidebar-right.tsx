@@ -78,12 +78,16 @@ interface SidebarRightProps {
   visibleDays?: Date[];
 }
 
+import { useTranslation } from "@/hooks/use-translation";
+
 export function SidebarRight({
   open = true,
   onDateSelect,
   currentDate,
   visibleDays,
 }: SidebarRightProps) {
+  const { t } = useTranslation();
+
   return (
     <div
       data-state={open ? "expanded" : "collapsed"}
@@ -100,8 +104,8 @@ export function SidebarRight({
       {/* Sidebar container */}
       <div
         className={cn(
-          "bg-sidebar fixed inset-y-0 left-0 z-10 hidden h-svh w-(--sidebar-width) flex-col border-r md:flex",
-          open ? "left-0" : "left-[calc(var(--sidebar-width)*-1)]",
+          "bg-sidebar fixed inset-y-0 start-0 z-10 hidden h-svh w-(--sidebar-width) flex-col border-r md:flex",
+          open ? "start-0" : "start-[calc(var(--sidebar-width)*-1)]",
         )}
       >
         <SidebarContent>
@@ -117,7 +121,7 @@ export function SidebarRight({
                 <SidebarMenuItem>
                   <SidebarMenuButton className="text-sidebar-foreground">
                     <Link2 className="size-4 text-sidebar-muted-foreground" />
-                    <span className="flex-1 text-sm">Scheduling</span>
+                    <span className="flex-1 text-sm">{t.common?.scheduling ?? "Scheduling"}</span>
                     <Eye className="size-4 text-sidebar-muted-foreground" />
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -130,7 +134,7 @@ export function SidebarRight({
               <UserRound className="size-4 shrink-0 text-sidebar-muted-foreground" />
               <input
                 type="text"
-                placeholder="Meet with..."
+                placeholder={t.common?.meetWith ?? "Meet with..."}
                 className="flex-1 bg-transparent text-sm text-sidebar-foreground placeholder:text-sidebar-muted-foreground outline-none"
               />
             </div>
@@ -143,7 +147,7 @@ export function SidebarRight({
                 <SidebarMenuItem>
                   <SidebarMenuButton className="text-sidebar-foreground text-sm">
                     <Plus className="size-4" />
-                    <span>Add calendar account</span>
+                    <span>{t.common?.addCalendarAccount ?? "Add calendar account"}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -176,7 +180,7 @@ export function SidebarRight({
                 <ThemeToggle className="text-sidebar-foreground" />
               </TooltipTrigger>
               <TooltipContent side="top">
-                Toggle theme <Kbd className="ml-1">shift</Kbd>{" "}
+                Toggle theme <Kbd className="ms-1">shift</Kbd>{" "}
                 <Kbd>M</Kbd>
               </TooltipContent>
             </Tooltip>

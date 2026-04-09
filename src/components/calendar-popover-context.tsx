@@ -12,7 +12,7 @@ import type { ViewType } from "./week-view-types";
  *   used as top collision padding so popovers never overlap the header.
  * - view: current calendar view ("day" | "week") — in day view, the collision
  *   boundary is skipped so Radix uses the viewport for positioning.
- * - boundaryRight: the right-edge x-coordinate (in viewport px) of the
+ * - boundaryRight: the end-edge x-coordinate (in viewport px) of the
  *   calendar boundary. Used in day view to place a fixed-position popover
  *   anchor at the calendar's right edge so popovers match Notion Calendar.
  */
